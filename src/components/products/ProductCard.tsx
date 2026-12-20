@@ -1,0 +1,143 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Eye, Minus, Plus, ShoppingBag, ShoppingBasket } from 'lucide-react';
+import { toast } from 'sonner';
+import type { Product } from '../../types';
+import { formatINR } from '../../utils/format';
+import { useCartStore } from '../../store/cartStore';
+import { StockStatusBadge } from '../common/StatusBadge';
+
+export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
+  const { items, addItem, updateQuantity } = useCartStore();
+  const cartItem = items.find((i) => i.productId === product.id);
+  const primaryImage =
+    product.images?.find((img) => img.is_primary)?.image_url || product.images?.[0]?.image_url;
+
+  const handleAdd = () => {
+    const res = addItem(product, 1);
+    if (!res.ok) {
+      toast.error(res.message || 'Unable to add item');
+    } else {
+      toast.success(`Added ${product.name} to cart`);
+    }
+  };
+
+  const handleChangeQty = (nextQty: number) => {
+    const res = updateQuantity(product.id, nextQty);
+    if (!res.ok && res.message) toast.error(res.message);
+  };
+
+  const isOutOfStock = !product.is_available || product.stock_quantity <= 0;
+
+  return (
+    <div className="group flex flex-col rounded-2xl border border-[#234B36]/10 bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#234B36]/25 transition-all duration-200">
+      <Link
+        to={`/product/${product.slug}`}
+        className="relative block aspect-[4/3] bg-[#F1E8D5]/40 overflow-hidden"
+      >
+        {primaryImage ? (
+          <img
+            src={primaryImage}
+            alt={product.name}
+            loading="lazy"
+            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center text-[#A47752]/60">
+            <ShoppingBasket className="h-10 w-10 mb-1" />
+            <span className="text-xs">Fresh Grocery</span>
+          </div>
+        )}
+        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          {product.is_featured && (
+            <span className="rounded-full bg-[#234B36] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              Featured
+            </span>
+          )}
+          {product.is_bestseller && (
+            <span className="rounded-full bg-[#A47752] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              Bestseller
+            </span>
+          )}
+        </div>
+      </Link>
+
+      <div className="flex-1 p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-xs font-medium text-[#A47752] truncate">
+              {product.category?.name || 'Grocery'}
+            </span>
+            <StockStatusBadge
+              stock={product.stock_quantity}
+              threshold={product.low_stock_threshold}
+              isAvailable={product.is_available}
+            />
+          </div>
+
+          <Link to={`/product/${product.slug}`}>
+            <h3 className="font-display text-base font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2">
+              {product.name}
+            </h3>
+          </Link>
+        </div>
+
+        <div className="space-y-3 pt-1">
+          <div className="flex items-baseline justify-between">
+            <div>
+              <span className="text-lg font-bold text-[var(--color-primary)]">
+                {formatINR(product.price)}
+              </span>
+              <span className="ml-1 text-xs text-[#26352B]/65">/ {product.unit}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {cartItem ? (
+              <div className="flex-1 flex items-center justify-between rounded-xl border border-[#234B36] bg-[#DCE8D9]/50 px-2 py-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleChangeQty(cartItem.quantity - 1)}
+                  className="rounded-lg p-1 text-[#234B36] hover:bg-white"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="text-sm font-bold text-[#234B36]">
+                  {cartItem.quantity} {product.unit}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleChangeQty(cartItem.quantity + 1)}
+                  className="rounded-lg p-1 text-[#234B36] hover:bg-white"
+                  aria-label="Increase quantity"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isOutOfStock}
+                onClick={handleAdd}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white hover:opacity-95 transition disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                {isOutOfStock ? 'Unavailable' : 'Add to Cart'}
+              </button>
+            )}
+
+            <Link
+              to={`/product/${product.slug}`}
+              className="rounded-xl border border-[#234B36]/20 p-2 text-[#234B36] hover:bg-[#F1E8D5] transition"
+              title="View Details"
+              aria-label={`View details for ${product.name}`}
+            >
+              <Eye className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { Search, ShoppingBasket } from 'lucide-react';
+import { CustomerLayout } from '../../components/layout/CustomerLayout';
+import { ProductCard } from '../../components/products/ProductCard';
+import { ProductCardSkeleton } from '../../components/common/Skeletons';
+import { SupabaseNotice } from '../../components/common/SupabaseNotice';
+import { categoryService } from '../../services/categoryService';
+import { productService, type ProductQueryOptions } from '../../services/productService';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import type { Category, Product } from '../../types';
+
+const PAGE_SIZE = 16;
+
+export const ProductsPage: React.FC = () => {
+  const { slug } = useParams<{ slug?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [activeCategory, setActiveCategory] = useState<Category | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+
+  const [search, setSearch] = useState(searchParams.get('q') || '');
+  const [selectedCatId, setSelectedCatId] = useState('');
+  const [sortBy, setSortBy] = useState<ProductQueryOptions['sortBy']>('newest');
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setSearch(searchParams.get('q') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    categoryService
+      .getCategories(false)
+      .then((cats) => {
+        setCategories(cats);
+        if (slug) {
+          const found = cats.find((c) => c.slug === slug) || null;
+          setActiveCategory(found);
+          setSelectedCatId(found?.id || '');
+        } else {
+          setActiveCategory(null);
+          setSelectedCatId('');
+        }
+      })
+      .catch(() => {});
+  }, [slug]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    productService
+      .getProducts({
+        categoryId: selectedCatId || undefined,
+        search: search || undefined,
+        inStockOnly,
+        sortBy,
+        page,
+        pageSize: PAGE_SIZE,
+      })
+      .then((res) => {
+        setProducts(res.products);
+        setTotal(res.total);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [selectedCatId, search, inStockOnly, sortBy, page]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  return (
+    <CustomerLayout>
+      <div className="mx-auto max-w-7xl px-4 py-8 space-y-6">
+        <div className="space-y-1">
+          <h1 className="font-display text-3xl font-bold text-[#234B36]">
+            {activeCategory ? activeCategory.name : search ? `Search: "${search}"` : 'All Groceries'}
+          </h1>
+          <p className="text-sm text-[#26352B]/70">
+            {activeCategory?.description ||
+              'Fresh, quality-checked groceries ready for Cash on Delivery or WhatsApp ordering.'}
+          </p>
+        </div>
+
+        <SupabaseNotice />
+
+        {/* Filters & Sorting */}
+        <div className="rounded-2xl bg-white p-4 border border-[#234B36]/10 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+          <div className="relative">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#A47752]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+                if (e.target.value) {
+                  setSearchParams({ q: e.target.value });
+                } else {
+                  setSearchParams({});
+                }
+              }}
+              placeholder="Search products..."
+              className="w-full rounded-xl border border-[#234B36]/20 pl-9 pr-3 py-2 text-sm focus:border-[#234B36] focus:outline-none"
+            />
+          </div>
+
+          <select
+            value={selectedCatId}
+            onChange={(e) => {
+              setSelectedCatId(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm bg-white"
+          >
+            <option value="">All Categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as ProductQueryOptions['sortBy'])}
+            className="rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm bg-white"
+          >
+            <option value="newest">Sort: Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="name_asc">Alphabetical: A – Z</option>
+            <option value="name_desc">Alphabetical: Z – A</option>
+          </select>
+
+          <label className="flex items-center gap-2 text-sm font-medium text-[#26352B] px-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={inStockOnly}
+              onChange={(e) => {
+                setInStockOnly(e.target.checked);
+                setPage(1);
+              }}
+              className="h-4 w-4 accent-[#234B36]"
+            />
+            In Stock Only
+          </label>
+        </div>
+
+        {/* Product Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <ProductCardSkeleton key={idx} />
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="rounded-2xl bg-white p-12 text-center border border-[#234B36]/10 space-y-2">
+            <ShoppingBasket className="h-10 w-10 mx-auto text-[#A47752]/50" />
+            <h3 className="font-display text-lg font-semibold text-[#234B36]">
+              No products found
+            </h3>
+            <p className="text-sm text-[#26352B]/65">
+              Try adjusting your search or category filter, or add products from the Admin
+              Dashboard.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-4">
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="rounded-xl border border-[#234B36]/20 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="text-xs font-medium text-[#26352B]">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-xl border border-[#234B36]/20 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </CustomerLayout>
+  );
+};
