@@ -1,0 +1,172 @@
+{
+  "layout": {
+    "controlCenter": "Admin Control Center",
+    "viewStore": "View Store",
+    "storeAdmin": "Store Admin",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "openMenu": "Open admin menu",
+    "closeMenu": "Close admin menu",
+    "nav": {
+      "dashboard": "Dashboard",
+      "settings": "Shop Settings",
+      "branding": "Branding & Logo",
+      "homepage": "Homepage Management",
+      "categories": "Category Management",
+      "products": "Product Management",
+      "images": "Image Management",
+      "inventory": "Inventory Management",
+      "orders": "Order Management",
+      "customers": "Customer Management",
+      "messages": "Messages",
+      "offers": "Offers & Discounts",
+      "delivery": "Delivery Settings",
+      "reports": "Reports & Analytics",
+      "security": "Admin Account & Security"
+    }
+  },
+  "login": {
+    "heading": "Admin Access",
+    "passwordPlaceholder": "Enter admin password",
+    "loginButton": "Login",
+    "verifying": "Verifying...",
+    "enterPassword": "Please enter the admin password.",
+    "granted": "Access granted"
+  },
+  "dashboard": {
+    "title": "Dashboard Overview",
+    "subtitle": "Live store health, orders, and quick actions",
+    "addNewProduct": "Add New Product",
+    "manageOrders": "Manage Orders",
+    "editStoreName": "Edit Store Name & Contact",
+    "updateStock": "Update Stock",
+    "stats": {
+      "totalOrders": "Total Orders",
+      "pendingOrders": "Pending Orders",
+      "collectedSales": "Collected Sales",
+      "totalProducts": "Total Products",
+      "lowStock": "Low / Out of Stock",
+      "unreadMessages": "Unread Messages"
+    },
+    "recentOrders": "Recent Orders",
+    "viewAll": "View all",
+    "noOrdersYet": "No orders placed yet.",
+    "lowStockAlerts": "Low Stock Alerts",
+    "manageInventory": "Manage Inventory",
+    "allStockHealthy": "All products are well stocked."
+  },
+  "products": {
+    "title": "Product Management",
+    "subtitle": "Add, edit, price, and organize your grocery product catalog",
+    "searchPlaceholder": "Search products...",
+    "allCategories": "All Categories",
+    "addProduct": "Add Product",
+    "editProduct": "Edit Product",
+    "addTitle": "Add New Product",
+    "editTitle": "Edit Product",
+    "formSubtitle": "Configure pricing, units, inventory, visibility, and online/gallery/camera photos",
+    "backToProducts": "Back to Products",
+    "detailsHeading": "Product Details",
+    "nameEn": "Product Name (English) *",
+    "nameTa": "Product Name (Tamil - தமிழ்)",
+    "descEn": "Description (English)",
+    "descTa": "Description (Tamil - தமிழ்)",
+    "slug": "Product Slug",
+    "category": "Category *",
+    "price": "Price (₹) *",
+    "unit": "Measurement Unit *",
+    "customUnitOption": "Custom unit...",
+    "customUnitName": "Custom Unit Name *",
+    "stockQuantity": "Stock Quantity *",
+    "lowStockThreshold": "Low Stock Threshold",
+    "imagesHeading": "Product Images",
+    "imagesSubtitle": "Use Search Online, Upload from Gallery, or Capture from Camera.",
+    "searchOnline": "Search Online",
+    "visibilityHeading": "Visibility & Merchandising",
+    "availableForPurchase": "Available for purchase",
+    "featuredProduct": "Featured Product",
+    "bestSeller": "Best Seller",
+    "newArrival": "New Arrival",
+    "publishProduct": "Publish Product",
+    "updateProduct": "Update Product",
+    "saving": "Saving...",
+    "primary": "Primary",
+    "setPrimary": "Set Primary",
+    "makePrimary": "Make Primary",
+    "noProducts": "No products found. Click \"Add Product\" to create your first item."
+  },
+  "categories": {
+    "title": "Category Management",
+    "subtitle": "Add, edit, reorder, activate/deactivate, and upload category images",
+    "totalCount": "{{count}} total categories",
+    "addCategory": "Add Category",
+    "editCategory": "Edit Category",
+    "addNewCategory": "Add New Category",
+    "nameEn": "Category Name (English) *",
+    "nameTa": "Category Name (Tamil - தமிழ்)",
+    "descEn": "Description (English)",
+    "descTa": "Description (Tamil - தமிழ்)",
+    "slug": "Slug",
+    "displayOrder": "Display Order",
+    "icon": "Category Icon",
+    "active": "Active on storefront",
+    "deleteConfirmTitle": "Delete Category?",
+    "saveCategory": "Save Category"
+  },
+  "orders": {
+    "title": "Order Management",
+    "subtitle": "Manage website COD orders and record confirmed WhatsApp orders",
+    "searchPlaceholder": "Order # or customer...",
+    "allStatuses": "All Statuses",
+    "allSources": "All Sources",
+    "websiteCheckout": "Website Checkout",
+    "whatsappOrder": "WhatsApp Order",
+    "recordWhatsapp": "Record WhatsApp Order",
+    "manage": "Manage",
+    "noOrders": "No matching orders found."
+  },
+  "inventory": {
+    "title": "Inventory Management",
+    "subtitle": "Monitor stock levels, adjust quantities, and toggle availability"
+  },
+  "settings": {
+    "title": "Shop Settings",
+    "subtitle": "Changes to store name, tagline, contact details, or footer reflect immediately storefront-wide."
+  },
+  "branding": {
+    "title": "Branding & Logo",
+    "subtitle": "Customize store logo, favicon, Forest Green & Beige colors, and promotional banners"
+  },
+  "homepage": {
+    "title": "Homepage Management",
+    "subtitle": "Edit hero text, reorder homepage sections, toggle visibility, and add custom promo blocks"
+  },
+  "images": {
+    "title": "Image Management",
+    "subtitle": "Search online, upload from gallery, or capture product photos with camera"
+  },
+  "customers": {
+    "title": "Customer Management",
+    "subtitle": "View customer order counts, total order value, and contact details"
+  },
+  "messages": {
+    "title": "Customer Messages",
+    "subtitle": "Live customer enquiries & real-time admin replies via Supabase Realtime"
+  },
+  "offers": {
+    "title": "Offers & Discounts",
+    "subtitle": "Create percentage or fixed discounts with active validity dates"
+  },
+  "delivery": {
+    "title": "Delivery Settings",
+    "subtitle": "Manage dynamic delivery fees, free delivery thresholds, minimum order amounts, and service areas"
+  },
+  "reports": {
+    "title": "Reports & Analytics",
+    "subtitle": "Completed sales metrics, best-selling products, category breakdown, and CSV export"
+  },
+  "security": {
+    "title": "Admin Account & Security",
+    "subtitle": "Session management, password updates, and complete admin activity audit log"
+  }
+}

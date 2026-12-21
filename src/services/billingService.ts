@@ -1,5 +1,6 @@
 import type { BillSummary, CartItem, DeliverySettings, Offer } from '../types';
 import { formatINR } from '../utils/format';
+import { getLocalizedField, getLocalizedUnit } from '../utils/localize';
 
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -94,48 +95,62 @@ export function generateWhatsAppOrderMessage(params: {
   items: CartItem[];
   bill: BillSummary;
   customer?: WhatsAppCustomerDetails;
+  language?: string;
 }): string {
-  const { shopName, items, bill, customer } = params;
-  const lines: string[] = [`Hello ${shopName}!`, '', 'I would like to place an order.'];
+  const { shopName, items, bill, customer, language = 'en' } = params;
+  const isTamil = language.startsWith('ta');
+
+  const lines: string[] = isTamil
+    ? [`வணக்கம் ${shopName}!`, '', 'நான் கீழ்க்கண்ட பொருட்களை ஆர்டர் செய்ய விரும்புகிறேன்.']
+    : [`Hello ${shopName}!`, '', 'I would like to place an order.'];
 
   if (customer && (customer.fullName || customer.phone || customer.address)) {
     lines.push('');
-    lines.push('CUSTOMER DETAILS:');
-    if (customer.fullName) lines.push(`Name: ${customer.fullName}`);
-    if (customer.phone) lines.push(`Phone: ${customer.phone}`);
+    lines.push(isTamil ? 'வாடிக்கையாளர் விவரங்கள்:' : 'CUSTOMER DETAILS:');
+    if (customer.fullName) lines.push(`${isTamil ? 'பெயர்' : 'Name'}: ${customer.fullName}`);
+    if (customer.phone) lines.push(`${isTamil ? 'தொலைபேசி' : 'Phone'}: ${customer.phone}`);
     if (customer.address) {
       const areaPart = customer.area ? `, ${customer.area}` : '';
-      lines.push(`Address: ${customer.address}${areaPart}`);
+      lines.push(`${isTamil ? 'முகவரி' : 'Address'}: ${customer.address}${areaPart}`);
     }
-    if (customer.landmark) lines.push(`Landmark: ${customer.landmark}`);
-    if (customer.instructions) lines.push(`Instructions: ${customer.instructions}`);
+    if (customer.landmark) lines.push(`${isTamil ? 'அடையாளம்' : 'Landmark'}: ${customer.landmark}`);
+    if (customer.instructions)
+      lines.push(`${isTamil ? 'குறிப்புகள்' : 'Instructions'}: ${customer.instructions}`);
   }
 
   lines.push('');
-  lines.push('ORDER DETAILS:');
+  lines.push(isTamil ? 'ஆர்டர் விவரங்கள்:' : 'ORDER DETAILS:');
   lines.push('');
 
   items.forEach((item, idx) => {
     const lineTotal = roundMoney(item.price * item.quantity);
-    lines.push(`${idx + 1}. ${item.name}`);
-    lines.push(`   Quantity: ${item.quantity} ${item.unit}`);
-    lines.push(`   Price: ${formatINR(lineTotal)}`);
+    const displayName = getLocalizedField(item.name, item.nameTa, language);
+    const displayUnit = getLocalizedUnit(item.unit, language);
+    lines.push(`${idx + 1}. ${displayName}`);
+    lines.push(`   ${isTamil ? 'அளவு' : 'Quantity'}: ${item.quantity} ${displayUnit}`);
+    lines.push(`   ${isTamil ? 'விலை' : 'Price'}: ${formatINR(lineTotal)}`);
   });
 
   lines.push('');
-  lines.push('BILL SUMMARY:');
+  lines.push(isTamil ? 'பில் சுருக்கம்:' : 'BILL SUMMARY:');
   lines.push('');
-  lines.push(`Subtotal: ${formatINR(bill.subtotal)}`);
+  lines.push(`${isTamil ? 'கூட்டுத்தொகை' : 'Subtotal'}: ${formatINR(bill.subtotal)}`);
   lines.push(
-    `Delivery Charge: ${bill.deliveryCharge === 0 ? 'FREE' : formatINR(bill.deliveryCharge)}`
+    `${isTamil ? 'டெலிவரி கட்டணம்' : 'Delivery Charge'}: ${
+      bill.deliveryCharge === 0 ? (isTamil ? 'இலவசம்' : 'FREE') : formatINR(bill.deliveryCharge)
+    }`
   );
   if (bill.discountAmount > 0) {
-    lines.push(`Discount: -${formatINR(bill.discountAmount)}`);
+    lines.push(`${isTamil ? 'தள்ளுபடி' : 'Discount'}: -${formatINR(bill.discountAmount)}`);
   }
-  lines.push(`Grand Total: ${formatINR(bill.grandTotal)}`);
+  lines.push(`${isTamil ? 'மொத்த தொகை' : 'Grand Total'}: ${formatINR(bill.grandTotal)}`);
   lines.push('');
-  lines.push('Payment Method: Cash on Delivery.');
+  lines.push(
+    isTamil
+      ? 'பணம் செலுத்தும் முறை: நேரடி பணம் செலுத்தல் (Cash on Delivery).'
+      : 'Payment Method: Cash on Delivery.'
+  );
   lines.push('');
-  lines.push('Please confirm my order.');
+  lines.push(isTamil ? 'தயவுசெய்து என் ஆர்டரை உறுதிப்படுத்தவும்.' : 'Please confirm my order.');
   return lines.join('\n');
 }

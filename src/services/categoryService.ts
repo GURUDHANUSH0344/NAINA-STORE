@@ -40,22 +40,47 @@ export const categoryService = {
     category: Partial<Category> & { name: string; slug: string }
   ): Promise<Category> {
     assertSupabaseConfigured();
+    const basePayload = {
+      name: category.name,
+      slug: category.slug,
+      description: category.description ?? '',
+      image_url: category.image_url ?? '',
+      image_path: category.image_path ?? '',
+      icon_name: category.icon_name ?? 'ShoppingBasket',
+      display_order: category.display_order ?? 0,
+      is_active: category.is_active ?? true,
+    };
+
+    const bilingualPayload = {
+      ...basePayload,
+      name_ta: category.name_ta ?? '',
+      description_ta: category.description_ta ?? '',
+    };
+
+    const isMissingColumnErr = (err: { code?: string; message?: string } | null) => {
+      const msg = `${err?.code || ''} ${err?.message || ''}`.toLowerCase();
+      return msg.includes('column') || msg.includes('pgrst204') || msg.includes('42703');
+    };
+
     if (category.id) {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('categories')
-        .update({
-          name: category.name,
-          slug: category.slug,
-          description: category.description ?? '',
-          image_url: category.image_url ?? '',
-          image_path: category.image_path ?? '',
-          icon_name: category.icon_name ?? 'ShoppingBasket',
-          display_order: category.display_order ?? 0,
-          is_active: category.is_active ?? true,
-        })
+        .update(bilingualPayload)
         .eq('id', category.id)
         .select('*')
         .single();
+
+      if (error && isMissingColumnErr(error)) {
+        const retry = await supabase
+          .from('categories')
+          .update(basePayload)
+          .eq('id', category.id)
+          .select('*')
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (error) throw error;
       await supabase.from('admin_activity_logs').insert({
         action: 'category_updated',
@@ -66,20 +91,22 @@ export const categoryService = {
       return data as Category;
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('categories')
-      .insert({
-        name: category.name,
-        slug: category.slug,
-        description: category.description ?? '',
-        image_url: category.image_url ?? '',
-        image_path: category.image_path ?? '',
-        icon_name: category.icon_name ?? 'ShoppingBasket',
-        display_order: category.display_order ?? 0,
-        is_active: category.is_active ?? true,
-      })
+      .insert(bilingualPayload)
       .select('*')
       .single();
+
+    if (error && isMissingColumnErr(error)) {
+      const retry = await supabase
+        .from('categories')
+        .insert(basePayload)
+        .select('*')
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
+
     if (error) throw error;
     await supabase.from('admin_activity_logs').insert({
       action: 'category_created',

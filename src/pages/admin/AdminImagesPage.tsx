@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Globe, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { OnlineImageSearchModal } from '../../components/admin/OnlineImageSearchModal';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { productService } from '../../services/productService';
 import { storageService } from '../../services/storageService';
 import type { ImportedOnlineImageResult } from '../../services/onlineImageService';
+import { getLocalizedProductName } from '../../utils/localize';
 import type { Product, ProductImage } from '../../types';
 
 export const AdminImagesPage: React.FC = () => {
+  const { t, i18n } = useTranslation('admin');
+  const lang = i18n.language || 'en';
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProductId, setSelectedProductId] = useState('');
   const [onlineSearchOpen, setOnlineSearchOpen] = useState(false);
@@ -81,8 +85,8 @@ export const AdminImagesPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Image Management"
-      subtitle="Search online, upload from gallery, or capture product photos with camera"
+      title={t('images.title')}
+      subtitle={t('images.subtitle')}
     >
       <div className="space-y-6">
         <div className="rounded-2xl bg-white p-5 sm:p-6 border border-[#234B36]/10 shadow-xs space-y-4">
@@ -96,7 +100,7 @@ export const AdminImagesPage: React.FC = () => {
               >
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.images?.length || 0} images)
+                    {getLocalizedProductName(p, lang)} ({p.images?.length || 0})
                   </option>
                 ))}
               </select>
@@ -109,7 +113,7 @@ export const AdminImagesPage: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#1a3828] transition"
               >
                 <Globe className="h-4 w-4 text-[#F1E8D5]" />
-                Search Online
+                {t('products.searchOnline')}
               </button>
             )}
           </div>

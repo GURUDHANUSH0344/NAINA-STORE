@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MessageSquare, Search, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { messageService } from '../../services/messageService';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
@@ -8,6 +9,7 @@ import { formatDateTime } from '../../utils/format';
 import type { Message, MessageConversation } from '../../types';
 
 export const AdminMessagesPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [conversations, setConversations] = useState<MessageConversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -98,8 +100,8 @@ export const AdminMessagesPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Customer Messages"
-      subtitle="Real-time inbox for customer enquiries and order support"
+      title={t('messages.title')}
+      subtitle={t('messages.subtitle')}
     >
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-h-[480px] min-w-0">
         {/* Conversation List */}

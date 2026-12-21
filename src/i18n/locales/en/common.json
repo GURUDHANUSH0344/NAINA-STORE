@@ -1,0 +1,90 @@
+{
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "tamil": "தமிழ்"
+  },
+  "nav": {
+    "home": "Home",
+    "categories": "Categories",
+    "allProducts": "All Products",
+    "myOrders": "My Orders",
+    "contactUs": "Contact Us",
+    "cart": "Cart",
+    "shoppingCart": "Shopping Cart",
+    "searchPlaceholder": "Search groceries...",
+    "mobileSearchPlaceholder": "Search rice, oil, vegetables...",
+    "toggleMenu": "Toggle navigation menu",
+    "searchLabel": "Search"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "browseCategories": "Browse Categories",
+    "myOrdersTracking": "My Orders & Tracking",
+    "contactSupport": "Contact & Support",
+    "orderingPolicies": "Ordering & Policies",
+    "cartWhatsappOrder": "Shopping Cart & WhatsApp Order",
+    "codCheckout": "Cash on Delivery Checkout",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "visitOrCall": "Visit or Call Us",
+    "chatWhatsapp": "Chat on WhatsApp",
+    "adminAccess": "Admin Access"
+  },
+  "actions": {
+    "add": "Add",
+    "addToCart": "Add to Cart",
+    "unavailable": "Unavailable",
+    "viewDetails": "View Details",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "retry": "Retry",
+    "confirm": "Confirm",
+    "close": "Close",
+    "filter": "Filter",
+    "search": "Search",
+    "backToStore": "Back to Store",
+    "logout": "Logout",
+    "pleaseWait": "Please wait...",
+    "loading": "Loading..."
+  },
+  "status": {
+    "inStock": "In Stock",
+    "lowStock": "Low Stock ({{count}})",
+    "outOfStock": "Out of Stock",
+    "order": {
+      "Pending": "Pending",
+      "Confirmed": "Confirmed",
+      "Preparing": "Preparing",
+      "Out for Delivery": "Out for Delivery",
+      "Delivered": "Delivered",
+      "Cancelled": "Cancelled"
+    },
+    "payment": {
+      "Pending": "Pending",
+      "Paid": "Paid",
+      "Failed": "Failed",
+      "Cancelled": "Cancelled"
+    }
+  },
+  "paymentMethod": {
+    "cod": "Cash on Delivery",
+    "codBadge": "Cash on Delivery (COD)"
+  },
+  "notifications": {
+    "addedToCart": "Added {{name}} to cart",
+    "unableToAdd": "Unable to add item",
+    "cartCleared": "Cart cleared",
+    "signedOut": "Signed out of Admin Dashboard",
+    "somethingWrong": "Something went wrong",
+    "unexpectedError": "We hit an unexpected rendering error. Reload the page or return home.",
+    "reloadPage": "Reload Page"
+  },
+  "supabaseNotice": {
+    "compactTitle": "Supabase backend not configured yet.",
+    "title": "Connect Your Supabase Backend to Activate Live Store Data"
+  }
+}

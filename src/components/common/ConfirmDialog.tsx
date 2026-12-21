@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -17,13 +18,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   loading = false,
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useTranslation('common');
   if (!open) return null;
 
   return (
@@ -59,7 +61,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             onClick={onCancel}
             className="rounded-xl border border-[#26352B]/20 px-4 py-2 text-sm font-medium text-[#26352B] hover:bg-[#F1E8D5]/60 disabled:opacity-50"
           >
-            {cancelLabel}
+            {cancelLabel || t('actions.cancel')}
           </button>
           <button
             type="button"
@@ -71,7 +73,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 : 'bg-[#234B36] hover:bg-[#1a3828]'
             }`}
           >
-            {loading ? 'Please wait...' : confirmLabel}
+            {loading ? t('actions.pleaseWait') : confirmLabel || t('actions.confirm')}
           </button>
         </div>
       </div>

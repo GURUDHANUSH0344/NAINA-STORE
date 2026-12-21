@@ -1,8 +1,10 @@
 import React from 'react';
 import { AlertTriangle, Database } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { isSupabaseConfigured } from '../../lib/supabase';
 
 export const SupabaseNotice: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const { t } = useTranslation('common');
   if (isSupabaseConfigured) return null;
 
   if (compact) {
@@ -10,7 +12,7 @@ export const SupabaseNotice: React.FC<{ compact?: boolean }> = ({ compact = fals
       <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex items-start gap-3">
         <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
         <div>
-          <span className="font-semibold">Supabase backend not configured yet.</span> Add{' '}
+          <span className="font-semibold">{t('supabaseNotice.compactTitle')}</span> Add{' '}
           <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{' '}
           <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">
             VITE_SUPABASE_ANON_KEY
@@ -30,7 +32,7 @@ export const SupabaseNotice: React.FC<{ compact?: boolean }> = ({ compact = fals
         </div>
         <div className="space-y-2 text-sm">
           <h3 className="font-display text-lg font-semibold text-[#234B36]">
-            Connect Your Supabase Backend to Activate Live Store Data
+            {t('supabaseNotice.title')}
           </h3>
           <p className="text-[#26352B]/80 leading-relaxed">
             The frontend is ready, and no fake product catalog is hardcoded. To enable live

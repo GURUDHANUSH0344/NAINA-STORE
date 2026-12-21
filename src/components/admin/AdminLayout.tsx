@@ -24,25 +24,27 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useShopStore } from '../../store/shopStore';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 const ADMIN_NAV = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/settings', label: 'Shop Settings', icon: Store },
-  { to: '/admin/branding', label: 'Branding & Logo', icon: Palette },
-  { to: '/admin/homepage', label: 'Homepage Management', icon: LayoutTemplate },
-  { to: '/admin/categories', label: 'Category Management', icon: FolderTree },
-  { to: '/admin/products', label: 'Product Management', icon: Package },
-  { to: '/admin/images', label: 'Image Management', icon: Images },
-  { to: '/admin/inventory', label: 'Inventory Management', icon: Boxes },
-  { to: '/admin/orders', label: 'Order Management', icon: ClipboardList },
-  { to: '/admin/customers', label: 'Customer Management', icon: Users },
-  { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
-  { to: '/admin/offers', label: 'Offers & Discounts', icon: Tag },
-  { to: '/admin/delivery', label: 'Delivery Settings', icon: Truck },
-  { to: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },
-  { to: '/admin/security', label: 'Admin Account & Security', icon: ShieldCheck },
+  { to: '/admin/dashboard', key: 'dashboard', icon: LayoutDashboard },
+  { to: '/admin/settings', key: 'settings', icon: Store },
+  { to: '/admin/branding', key: 'branding', icon: Palette },
+  { to: '/admin/homepage', key: 'homepage', icon: LayoutTemplate },
+  { to: '/admin/categories', key: 'categories', icon: FolderTree },
+  { to: '/admin/products', key: 'products', icon: Package },
+  { to: '/admin/images', key: 'images', icon: Images },
+  { to: '/admin/inventory', key: 'inventory', icon: Boxes },
+  { to: '/admin/orders', key: 'orders', icon: ClipboardList },
+  { to: '/admin/customers', key: 'customers', icon: Users },
+  { to: '/admin/messages', key: 'messages', icon: MessageSquare },
+  { to: '/admin/offers', key: 'offers', icon: Tag },
+  { to: '/admin/delivery', key: 'delivery', icon: Truck },
+  { to: '/admin/reports', key: 'reports', icon: BarChart3 },
+  { to: '/admin/security', key: 'security', icon: ShieldCheck },
 ];
 
 export const AdminLayout: React.FC<{ title: string; subtitle?: string; children: React.ReactNode }> = ({
@@ -50,11 +52,11 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
   subtitle,
   children,
 }) => {
+  const { t } = useTranslation(['admin', 'common']);
   const navigate = useNavigate();
   const { signOut, profile } = useAuthStore();
   const { settings } = useShopStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // Default collapsed on tablet widths (768px-1023px), expanded on desktop (1024px+)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 && window.innerWidth < 1024 : false
   );
@@ -71,7 +73,7 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
 
   const handleLogout = async () => {
     await signOut();
-    toast.success('Signed out of Admin Dashboard');
+    toast.success(t('common:notifications.signedOut'));
     navigate('/admin/login');
   };
 
@@ -79,11 +81,12 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
     <nav className="space-y-1" aria-label="Admin navigation">
       {ADMIN_NAV.map((item) => {
         const Icon = item.icon;
+        const label = t(`admin:layout.nav.${item.key}`);
         return (
           <NavLink
             key={item.to}
             to={item.to}
-            title={collapsed ? item.label : undefined}
+            title={collapsed ? label : undefined}
             onClick={() => setDrawerOpen(false)}
             className={({ isActive }) =>
               `flex items-center ${
@@ -96,27 +99,27 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            {!collapsed && <span className="truncate">{item.label}</span>}
+            {!collapsed && <span className="truncate">{label}</span>}
           </NavLink>
         );
       })}
       <button
         type="button"
-        title={collapsed ? 'Logout' : undefined}
+        title={collapsed ? t('common:actions.logout') : undefined}
         onClick={handleLogout}
         className={`w-full flex items-center ${
           collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
         } rounded-xl py-2.5 text-sm font-medium text-red-200 hover:bg-red-500/20 hover:text-white transition mt-3`}
       >
         <LogOut className="h-4 w-4 shrink-0" />
-        {!collapsed && <span>Logout</span>}
+        {!collapsed && <span>{t('common:actions.logout')}</span>}
       </button>
     </nav>
   );
 
   return (
     <div className="h-[100dvh] w-full flex overflow-hidden bg-[#F1E8D5]/30 box-border">
-      {/* Tablet & Desktop Collapsible Sidebar (fixed height, independent vertical scroll) */}
+      {/* Tablet & Desktop Collapsible Sidebar */}
       <aside
         className={`hidden md:flex flex-col h-full min-h-0 shrink-0 bg-[#234B36] text-white transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[72px]' : 'w-64'
@@ -133,7 +136,7 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
                 {settings.shop_name}
               </span>
               <span className="text-[11px] text-white/70 block truncate">
-                Admin Control Center
+                {t('admin:layout.controlCenter')}
               </span>
             </Link>
           )}
@@ -141,8 +144,12 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
             className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white shrink-0"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={
+              sidebarCollapsed ? t('admin:layout.expandSidebar') : t('admin:layout.collapseSidebar')
+            }
+            title={
+              sidebarCollapsed ? t('admin:layout.expandSidebar') : t('admin:layout.collapseSidebar')
+            }
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" />
@@ -158,7 +165,9 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
 
         {!sidebarCollapsed && (
           <div className="shrink-0 p-3.5 border-t border-white/15 text-xs text-white/75">
-            <p className="font-medium text-white truncate">{profile?.full_name || 'Store Admin'}</p>
+            <p className="font-medium text-white truncate">
+              {profile?.full_name || t('admin:layout.storeAdmin')}
+            </p>
             <p className="truncate opacity-80">{profile?.email}</p>
           </div>
         )}
@@ -170,13 +179,13 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
           <div className="w-64 max-w-[82vw] bg-[#234B36] text-white flex flex-col h-full min-h-0 shadow-2xl">
             <div className="shrink-0 p-4 border-b border-white/15 flex items-center justify-between gap-2">
               <span className="font-display font-bold text-[#F1E8D5] truncate">
-                {settings.shop_name} Admin
+                {settings.shop_name}
               </span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 className="rounded-lg p-1.5 hover:bg-white/10 shrink-0"
-                aria-label="Close admin menu"
+                aria-label={t('admin:layout.closeMenu')}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -185,7 +194,9 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
               {renderNavItems(false)}
             </div>
             <div className="shrink-0 p-3.5 border-t border-white/15 text-xs text-white/75">
-              <p className="font-medium text-white truncate">{profile?.full_name || 'Store Admin'}</p>
+              <p className="font-medium text-white truncate">
+                {profile?.full_name || t('admin:layout.storeAdmin')}
+              </p>
               <p className="truncate opacity-80">{profile?.email}</p>
             </div>
           </div>
@@ -196,17 +207,16 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
         </div>
       )}
 
-      {/* Main Content Column (independent vertical scroll, never overflows viewport) */}
+      {/* Main Content Column */}
       <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col overflow-hidden">
         <header className="shrink-0 z-30 bg-white border-b border-[#234B36]/10 px-3 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* Mobile drawer toggle */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               className="md:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#234B36] hover:bg-[#F1E8D5] shrink-0"
-              aria-label="Open admin menu"
+              aria-label={t('admin:layout.openMenu')}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -220,16 +230,18 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
             </div>
           </div>
 
-          <Link
-            to="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/60 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition shrink-0"
-          >
-            <span className="hidden min-[400px]:inline">View Storefront</span>
-            <span className="min-[400px]:hidden">Store</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher variant="admin" />
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/60 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition shrink-0"
+            >
+              <span className="hidden min-[400px]:inline">{t('admin:layout.viewStore')}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6">

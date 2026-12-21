@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Save, Eye, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { shopSettingsService } from '../../services/shopSettingsService';
 import { useShopStore } from '../../store/shopStore';
 import type { ShopSettings } from '../../types';
 
 export const AdminShopSettingsPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const { settings, setSettings } = useShopStore();
   const [form, setForm] = useState<ShopSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -63,8 +65,8 @@ export const AdminShopSettingsPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Shop Settings"
-      subtitle="Update store name, tagline, contact details, timings, and metadata across the entire website"
+      title={t('settings.title')}
+      subtitle={t('settings.subtitle')}
     >
       <form onSubmit={handleSave} className="space-y-6">
         {/* Core Identity */}

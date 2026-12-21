@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { KeyRound, Loader2, LogOut, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { authService } from '../../services/authService';
 import { analyticsService } from '../../services/analyticsService';
@@ -10,6 +11,7 @@ import { formatDateTime } from '../../utils/format';
 import type { AdminActivityLog } from '../../types';
 
 export const AdminSecurityPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const navigate = useNavigate();
   const { user, profile, session, signOut } = useAuthStore();
   const [newPassword, setNewPassword] = useState('');
@@ -54,8 +56,8 @@ export const AdminSecurityPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Admin Account & Security"
-      subtitle="Manage administrator credentials, active session, and audit activity logs"
+      title={t('security.title')}
+      subtitle={t('security.subtitle')}
     >
       <div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

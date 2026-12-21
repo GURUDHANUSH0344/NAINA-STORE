@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, RefreshCw, Search, ShoppingBasket } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { ProductCard } from '../../components/products/ProductCard';
 import { ProductCardSkeleton } from '../../components/common/Skeletons';
@@ -8,11 +9,14 @@ import { SupabaseNotice } from '../../components/common/SupabaseNotice';
 import { categoryService } from '../../services/categoryService';
 import { productService, type ProductQueryOptions } from '../../services/productService';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { getLocalizedCategoryName, getLocalizedField } from '../../utils/localize';
 import type { Category, Product } from '../../types';
 
 const PAGE_SIZE = 16;
 
 export const ProductsPage: React.FC = () => {
+  const { t, i18n } = useTranslation(['customer', 'common']);
+  const lang = i18n.language || 'en';
   const { slug } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -94,11 +98,16 @@ export const ProductsPage: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 py-8 space-y-6">
         <div className="space-y-1">
           <h1 className="font-display fluid-page-title font-bold text-[#234B36]">
-            {activeCategory ? activeCategory.name : search ? `Search: "${search}"` : 'All Groceries'}
+            {activeCategory
+              ? getLocalizedCategoryName(activeCategory, lang)
+              : search
+              ? t('customer:products.searchResultsTitle', { query: search })
+              : t('customer:products.allTitle')}
           </h1>
           <p className="text-sm text-[#26352B]/70">
-            {activeCategory?.description ||
-              'Fresh, quality-checked groceries ready for Cash on Delivery or WhatsApp ordering.'}
+            {(activeCategory &&
+              getLocalizedField(activeCategory.description, activeCategory.description_ta, lang)) ||
+              t('customer:products.allSubtitle')}
           </p>
         </div>
 
@@ -116,7 +125,7 @@ export const ProductsPage: React.FC = () => {
               className="inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-800"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Retry
+              {t('common:actions.retry')}
             </button>
           </div>
         )}
@@ -137,7 +146,7 @@ export const ProductsPage: React.FC = () => {
                   setSearchParams({});
                 }
               }}
-              placeholder="Search products..."
+              placeholder={t('customer:products.searchPlaceholder')}
               className="w-full rounded-xl border border-[#234B36]/20 pl-9 pr-3 py-2 text-sm focus:border-[#234B36] focus:outline-none"
             />
           </div>
@@ -150,10 +159,10 @@ export const ProductsPage: React.FC = () => {
             }}
             className="rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm bg-white"
           >
-            <option value="">All Categories</option>
+            <option value="">{t('customer:products.allCategories')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {getLocalizedCategoryName(c, lang)}
               </option>
             ))}
           </select>
@@ -163,11 +172,11 @@ export const ProductsPage: React.FC = () => {
             onChange={(e) => setSortBy(e.target.value as ProductQueryOptions['sortBy'])}
             className="rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm bg-white"
           >
-            <option value="newest">Sort: Newest First</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="name_asc">Alphabetical: A – Z</option>
-            <option value="name_desc">Alphabetical: Z – A</option>
+            <option value="newest">{t('customer:products.sortNewest')}</option>
+            <option value="price_asc">{t('customer:products.sortPriceAsc')}</option>
+            <option value="price_desc">{t('customer:products.sortPriceDesc')}</option>
+            <option value="name_asc">{t('customer:products.sortNameAsc')}</option>
+            <option value="name_desc">{t('customer:products.sortNameDesc')}</option>
           </select>
 
           <label className="flex items-center gap-2 text-sm font-medium text-[#26352B] px-2 cursor-pointer">
@@ -180,7 +189,7 @@ export const ProductsPage: React.FC = () => {
               }}
               className="h-4 w-4 accent-[#234B36]"
             />
-            In Stock Only
+            {t('customer:products.inStockOnly')}
           </label>
         </div>
 
@@ -195,11 +204,10 @@ export const ProductsPage: React.FC = () => {
           <div className="rounded-2xl bg-white p-12 text-center border border-[#234B36]/10 space-y-2">
             <ShoppingBasket className="h-10 w-10 mx-auto text-[#A47752]/50" />
             <h3 className="font-display text-lg font-semibold text-[#234B36]">
-              No products found
+              {t('customer:products.noMatchingProducts')}
             </h3>
             <p className="text-sm text-[#26352B]/65">
-              Try adjusting your search or category filter, or add products from the Admin
-              Dashboard.
+              {t('customer:products.noProductsHint')}
             </p>
           </div>
         ) : (
@@ -224,10 +232,10 @@ export const ProductsPage: React.FC = () => {
                   onClick={() => setPage((p) => p - 1)}
                   className="rounded-xl border border-[#234B36]/20 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40"
                 >
-                  Previous
+                  {t('customer:products.previous')}
                 </button>
                 <span className="text-xs font-medium text-[#26352B]">
-                  Page {page} of {totalPages}
+                  {t('customer:products.pageOf', { page, totalPages })}
                 </span>
                 <button
                   type="button"
@@ -235,7 +243,7 @@ export const ProductsPage: React.FC = () => {
                   onClick={() => setPage((p) => p + 1)}
                   className="rounded-xl border border-[#234B36]/20 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40"
                 >
-                  Next
+                  {t('customer:products.next')}
                 </button>
               </div>
             )}

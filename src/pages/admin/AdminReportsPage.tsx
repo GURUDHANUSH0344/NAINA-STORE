@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { orderService } from '../../services/orderService';
 import { productService } from '../../services/productService';
@@ -19,6 +20,7 @@ import { exportToCsv, formatDate, formatINR } from '../../utils/format';
 import type { Order, Product } from '../../types';
 
 export const AdminReportsPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [fromDate, setFromDate] = useState('');
@@ -140,8 +142,8 @@ export const AdminReportsPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Reports & Analytics"
-      subtitle="Sales performance (paid non-cancelled orders), best sellers, and CSV export"
+      title={t('reports.title')}
+      subtitle={t('reports.subtitle')}
     >
       <div className="space-y-6">
         {/* Date Filters & Export */}

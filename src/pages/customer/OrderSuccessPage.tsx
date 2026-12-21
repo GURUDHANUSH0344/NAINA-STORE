@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, Eye } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { OrderStatusBadge } from '../../components/common/StatusBadge';
 import { orderService } from '../../services/orderService';
 import { formatINR } from '../../utils/format';
+import { getLocalizedUnit } from '../../utils/localize';
 import type { Order, OrderItem } from '../../types';
 
 export const OrderSuccessPage: React.FC = () => {
+  const { t, i18n } = useTranslation(['customer', 'common']);
+  const lang = i18n.language || 'en';
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
@@ -35,13 +39,15 @@ export const OrderSuccessPage: React.FC = () => {
       <div className="mx-auto max-w-3xl px-4 py-10">
         {loading ? (
           <div className="rounded-3xl bg-white p-10 text-center text-sm text-[#26352B]/65">
-            Loading order confirmation...
+            {t('customer:orders.loadingOrders')}
           </div>
         ) : !order ? (
           <div className="rounded-3xl bg-white p-10 text-center space-y-4">
-            <h1 className="font-display text-2xl font-bold text-[#234B36]">Order Not Found</h1>
+            <h1 className="font-display text-2xl font-bold text-[#234B36]">
+              {t('customer:orders.orderNotFound')}
+            </h1>
             <Link to="/" className="text-sm font-semibold text-[#A47752] hover:underline">
-              Return Home
+              {t('customer:orders.backToMyOrders')}
             </Link>
           </div>
         ) : (
@@ -51,11 +57,11 @@ export const OrderSuccessPage: React.FC = () => {
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#234B36]">
-                Order Placed Successfully!
+                {t('customer:orders.orderConfirmedTitle')}
               </h1>
               <p className="text-sm text-[#26352B]/75">
-                Thank you, <strong>{order.customer_name}</strong>! Your order{' '}
-                <strong className="text-[#234B36]">{order.order_number}</strong> has been received.
+                {order.customer_name} ·{' '}
+                <strong className="text-[#234B36]">{order.order_number}</strong>
               </p>
               <div className="pt-1">
                 <OrderStatusBadge status={order.order_status} />
@@ -64,38 +70,42 @@ export const OrderSuccessPage: React.FC = () => {
 
             <div className="rounded-2xl bg-[#F1E8D5]/40 p-5 space-y-3">
               <h2 className="font-display text-base font-semibold text-[#234B36]">
-                Ordered Products
+                {t('customer:orders.orderedItems')}
               </h2>
               <div className="divide-y divide-[#234B36]/10">
                 {items.map((item) => (
-                  <div key={item.id} className="py-2 flex justify-between text-sm">
+                  <div key={item.id} className="py-2 flex justify-between gap-3 text-sm">
                     <span>
-                      {item.product_name} ({item.quantity} {item.unit} ×{' '}
+                      {item.product_name} ({item.quantity} {getLocalizedUnit(item.unit, lang)} ×{' '}
                       {formatINR(item.unit_price)})
                     </span>
-                    <span className="font-semibold">{formatINR(item.line_total)}</span>
+                    <span className="font-semibold shrink-0">{formatINR(item.line_total)}</span>
                   </div>
                 ))}
               </div>
               <div className="pt-3 border-t border-[#234B36]/15 space-y-1 text-sm">
                 <div className="flex justify-between">
-                  <span>Subtotal</span>
+                  <span>{t('customer:checkout.subtotal')}</span>
                   <span>{formatINR(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Delivery Charge</span>
+                  <span>{t('customer:checkout.deliveryCharge')}</span>
                   <span>
-                    {order.delivery_charge === 0 ? 'FREE' : formatINR(order.delivery_charge)}
+                    {order.delivery_charge === 0
+                      ? t('customer:cart.free')
+                      : formatINR(order.delivery_charge)}
                   </span>
                 </div>
                 {order.discount_amount > 0 && (
                   <div className="flex justify-between text-emerald-700">
-                    <span>Discount</span>
+                    <span>{t('customer:checkout.discount')}</span>
                     <span>-{formatINR(order.discount_amount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-base font-bold text-[#234B36] pt-2">
-                  <span>Grand Total (Cash on Delivery)</span>
+                  <span>
+                    {t('customer:checkout.grandTotal')} ({t('common:paymentMethod.codBadge')})
+                  </span>
                   <span>{formatINR(order.grand_total)}</span>
                 </div>
               </div>
@@ -106,14 +116,14 @@ export const OrderSuccessPage: React.FC = () => {
                 to="/products"
                 className="inline-flex items-center gap-2 rounded-xl border border-[#234B36]/25 px-5 py-2.5 text-sm font-semibold text-[#234B36] hover:bg-[#F1E8D5]"
               >
-                Continue Shopping
+                {t('customer:orders.continueShopping')}
               </Link>
               <Link
                 to={`/order/${order.id}${token ? `?token=${encodeURIComponent(token)}` : ''}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white"
               >
                 <Eye className="h-4 w-4" />
-                View Order & Track Status
+                {t('customer:orders.trackViewBill')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

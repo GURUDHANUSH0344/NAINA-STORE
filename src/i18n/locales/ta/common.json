@@ -1,0 +1,90 @@
+{
+  "language": {
+    "label": "மொழி",
+    "english": "English",
+    "tamil": "தமிழ்"
+  },
+  "nav": {
+    "home": "முகப்பு",
+    "categories": "வகைகள்",
+    "allProducts": "அனைத்து பொருட்கள்",
+    "myOrders": "என் ஆர்டர்கள்",
+    "contactUs": "தொடர்பு கொள்ள",
+    "cart": "கூடை",
+    "shoppingCart": "ஷாப்பிங் கூடை",
+    "searchPlaceholder": "மளிகை பொருட்களை தேடுங்கள்...",
+    "mobileSearchPlaceholder": "அரிசி, எண்ணெய், காய்கறிகள் தேடுங்கள்...",
+    "toggleMenu": "வழிசெலுத்தல் மெனுவை திற/மூடு",
+    "searchLabel": "தேடு"
+  },
+  "footer": {
+    "quickLinks": "விரைவு இணைப்புகள்",
+    "browseCategories": "வகைகளைப் பார்க்கவும்",
+    "myOrdersTracking": "என் ஆர்டர்கள் & நிலை",
+    "contactSupport": "தொடர்பு & உதவி",
+    "orderingPolicies": "ஆர்டர் & விதிமுறைகள்",
+    "cartWhatsappOrder": "கூடை & வாட்ஸ்அப் ஆர்டர்",
+    "codCheckout": "பணம் செலுத்திப் பெறுதல் (COD)",
+    "privacyPolicy": "தனியுரிமைக் கொள்கை",
+    "terms": "விதிமுறைகள் மற்றும் நிபந்தனைகள்",
+    "visitOrCall": "நேரில் வர அல்லது அழைக்க",
+    "chatWhatsapp": "வாட்ஸ்அப்பில் பேசவும்",
+    "adminAccess": "நிர்வாகி உள்நுழைவு"
+  },
+  "actions": {
+    "add": "சேர்",
+    "addToCart": "கூடையில் சேர்",
+    "unavailable": "கையிருப்பில் இல்லை",
+    "viewDetails": "விவரம் பார்க்க",
+    "save": "சேமி",
+    "saveChanges": "மாற்றங்களைச் சேமி",
+    "cancel": "ரத்து செய்",
+    "delete": "நீக்கு",
+    "edit": "திருத்து",
+    "retry": "மீண்டும் முயற்சி",
+    "confirm": "உறுதிப்படுத்து",
+    "close": "மூடு",
+    "filter": "வடிகட்டு",
+    "search": "தேடு",
+    "backToStore": "கடைக்குத் திரும்பு",
+    "logout": "வெளியேறு",
+    "pleaseWait": "தயவுசெய்து காத்திருக்கவும்...",
+    "loading": "ஏற்றுகிறது..."
+  },
+  "status": {
+    "inStock": "கையிருப்பில் உள்ளது",
+    "lowStock": "குறைந்த கையிருப்பு ({{count}})",
+    "outOfStock": "கையிருப்பு இல்லை",
+    "order": {
+      "Pending": "நிலுவையில்",
+      "Confirmed": "உறுதி செய்யப்பட்டது",
+      "Preparing": "தயார் செய்யப்படுகிறது",
+      "Out for Delivery": "டெலிவரிக்கு அனுப்பப்பட்டது",
+      "Delivered": "டெலிவரி செய்யப்பட்டது",
+      "Cancelled": "ரத்து செய்யப்பட்டது"
+    },
+    "payment": {
+      "Pending": "நிலுவையில்",
+      "Paid": "செலுத்தப்பட்டது",
+      "Failed": "தோல்வி",
+      "Cancelled": "ரத்து செய்யப்பட்டது"
+    }
+  },
+  "paymentMethod": {
+    "cod": "நேரடி பணம் செலுத்தல் (Cash on Delivery)",
+    "codBadge": "பணம் செலுத்திப் பெறுதல் (COD)"
+  },
+  "notifications": {
+    "addedToCart": "{{name}} கூடையில் சேர்க்கப்பட்டது",
+    "unableToAdd": "பொருளைச் சேர்க்க முடியவில்லை",
+    "cartCleared": "கூடை காலி செய்யப்பட்டது",
+    "signedOut": "நிர்வாகப் பலகையிலிருந்து வெளியேறினீர்கள்",
+    "somethingWrong": "ஏதோ தவறு ஏற்பட்டுள்ளது",
+    "unexpectedError": "பக்கத்தைக் காட்டுவதில் பிழை ஏற்பட்டது. மீண்டும் ஏற்றவும் அல்லது முகப்புக்குச் செல்லவும்.",
+    "reloadPage": "பக்கத்தை மீண்டும் ஏற்றவும்"
+  },
+  "supabaseNotice": {
+    "compactTitle": "Supabase பின்தளம் இன்னும் இணைக்கப்படவில்லை.",
+    "title": "நேரடி கடைத் தரவை இயக்க Supabase பின்தளத்தை இணைக்கவும்"
+  }
+}

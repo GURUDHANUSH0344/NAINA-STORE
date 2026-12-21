@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CustomerHeader } from './CustomerHeader';
 import { CustomerFooter } from './CustomerFooter';
 import { useCartStore } from '../../store/cartStore';
@@ -9,6 +10,7 @@ import { calculateBill } from '../../services/billingService';
 import { formatINR } from '../../utils/format';
 
 export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useTranslation('customer');
   const items = useCartStore((s) => s.items);
   const { deliverySettings, activeOffers } = useShopStore();
   const selectedOfferId = useCartStore((s) => s.selectedOfferId);
@@ -30,13 +32,13 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
             <div className="flex items-center gap-2 min-w-0">
               <ShoppingBag className="h-5 w-5 text-[#F1E8D5] shrink-0" />
               <span className="text-xs sm:text-sm font-medium truncate">
-                {items.length} {items.length === 1 ? 'item' : 'items'} in cart
+                {t('cart.itemCount', { count: items.length })}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="font-bold text-sm">{formatINR(bill.grandTotal)}</span>
               <span className="rounded-lg bg-[#F1E8D5] px-2.5 py-1 text-xs font-semibold text-[#234B36]">
-                View Cart
+                {t('cart.viewCart')}
               </span>
             </div>
           </Link>

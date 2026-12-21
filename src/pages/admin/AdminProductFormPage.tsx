@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Globe, Loader2, Save, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { OnlineImageSearchModal } from '../../components/admin/OnlineImageSearchModal';
 import { ImageUploader } from '../../components/common/ImageUploader';
@@ -10,11 +11,14 @@ import { productService } from '../../services/productService';
 import { storageService } from '../../services/storageService';
 import type { ImportedOnlineImageResult } from '../../services/onlineImageService';
 import { slugify } from '../../utils/format';
+import { getLocalizedCategoryName } from '../../utils/localize';
 import type { Category, ProductImage } from '../../types';
 
 const STANDARD_UNITS = ['kg', 'g', 'litre', 'ml', 'packet', 'piece', 'bottle', 'box', 'dozen'];
 
 export const AdminProductFormPage: React.FC = () => {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  const lang = i18n.language || 'en';
   const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
@@ -24,9 +28,11 @@ export const AdminProductFormPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState('');
+  const [nameTa, setNameTa] = useState('');
   const [slug, setSlug] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [description, setDescription] = useState('');
+  const [descriptionTa, setDescriptionTa] = useState('');
   const [price, setPrice] = useState('');
   const [unit, setUnit] = useState('kg');
   const [customUnit, setCustomUnit] = useState('');
@@ -69,9 +75,11 @@ export const AdminProductFormPage: React.FC = () => {
             return;
           }
           setName(prod.name);
+          setNameTa(prod.name_ta || '');
           setSlug(prod.slug);
           setCategoryId(prod.category_id);
           setDescription(prod.description || '');
+          setDescriptionTa(prod.description_ta || '');
           setPrice(String(prod.price));
           if (STANDARD_UNITS.includes(prod.unit)) {
             setUnit(prod.unit);
@@ -216,8 +224,10 @@ export const AdminProductFormPage: React.FC = () => {
         id: isEdit ? id : undefined,
         category_id: categoryId,
         name: name.trim(),
+        name_ta: nameTa.trim(),
         slug: slug.trim() || slugify(name),
         description: description.trim(),
+        description_ta: descriptionTa.trim(),
         price: parsedPrice,
         unit: finalUnit,
         stock_quantity: parsedStock,
@@ -258,8 +268,8 @@ export const AdminProductFormPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title={isEdit ? 'Edit Product' : 'Add New Product'}
-      subtitle="Configure pricing, units, inventory, visibility, and gallery/camera photos"
+      title={isEdit ? t('admin:products.editTitle') : t('admin:products.addTitle')}
+      subtitle={t('admin:products.formSubtitle')}
     >
       <div className="space-y-6">
         <button
@@ -268,24 +278,26 @@ export const AdminProductFormPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#234B36] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Products
+          {t('admin:products.backToProducts')}
         </button>
 
         {loading ? (
           <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#26352B]/65">
-            Loading product...
+            {t('common:actions.loading')}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
               <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
                 <h2 className="font-display text-lg font-semibold text-[#234B36]">
-                  Product Details
+                  {t('admin:products.detailsHeading')}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium mb-1">Product Name *</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.nameEn')}
+                    </label>
                     <input
                       type="text"
                       required
@@ -299,7 +311,21 @@ export const AdminProductFormPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Product Slug</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.nameTa')}
+                    </label>
+                    <input
+                      type="text"
+                      value={nameTa}
+                      onChange={(e) => setNameTa(e.target.value)}
+                      placeholder="பொன்னி புழுங்கல் அரிசி"
+                      className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.slug')}
+                    </label>
                     <input
                       type="text"
                       required
@@ -309,7 +335,9 @@ export const AdminProductFormPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Category *</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.category')}
+                    </label>
                     <select
                       required
                       value={categoryId}
@@ -318,13 +346,15 @@ export const AdminProductFormPage: React.FC = () => {
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name}
+                          {getLocalizedCategoryName(c, lang)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Price (₹) *</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.price')}
+                    </label>
                     <input
                       type="number"
                       step="0.01"
@@ -337,7 +367,9 @@ export const AdminProductFormPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Measurement Unit *</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.unit')}
+                    </label>
                     <select
                       value={unit}
                       onChange={(e) => setUnit(e.target.value)}
@@ -348,12 +380,14 @@ export const AdminProductFormPage: React.FC = () => {
                           {u}
                         </option>
                       ))}
-                      <option value="__custom__">Custom unit...</option>
+                      <option value="__custom__">{t('admin:products.customUnitOption')}</option>
                     </select>
                   </div>
                   {unit === '__custom__' && (
                     <div>
-                      <label className="block text-xs font-medium mb-1">Custom Unit Name *</label>
+                      <label className="block text-xs font-medium mb-1">
+                        {t('admin:products.customUnitName')}
+                      </label>
                       <input
                         type="text"
                         required
@@ -365,7 +399,9 @@ export const AdminProductFormPage: React.FC = () => {
                     </div>
                   )}
                   <div>
-                    <label className="block text-xs font-medium mb-1">Stock Quantity *</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.stockQuantity')}
+                    </label>
                     <input
                       type="number"
                       step="0.01"
@@ -377,7 +413,9 @@ export const AdminProductFormPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Low Stock Threshold</label>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.lowStockThreshold')}
+                    </label>
                     <input
                       type="number"
                       step="0.01"
@@ -387,13 +425,27 @@ export const AdminProductFormPage: React.FC = () => {
                       className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
                     />
                   </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-medium mb-1">Description</label>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.descEn')}
+                    </label>
                     <textarea
-                      rows={4}
+                      rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Freshly sourced, hygienically packed..."
+                      className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      {t('admin:products.descTa')}
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={descriptionTa}
+                      onChange={(e) => setDescriptionTa(e.target.value)}
+                      placeholder="சுத்தமாகவும் தரமாகவும் பேக் செய்யப்பட்டது..."
                       className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
                     />
                   </div>
@@ -404,10 +456,10 @@ export const AdminProductFormPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="font-display text-lg font-semibold text-[#234B36]">
-                      Product Images
+                      {t('admin:products.imagesHeading')}
                     </h2>
                     <p className="text-xs text-[#26352B]/65">
-                      Use Search Online, Upload from Gallery, or Capture from Camera.
+                      {t('admin:products.imagesSubtitle')}
                     </p>
                   </div>
                   <button
@@ -416,7 +468,7 @@ export const AdminProductFormPage: React.FC = () => {
                     className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#1a3828] shadow-xs transition"
                   >
                     <Globe className="h-4 w-4 text-[#F1E8D5]" />
-                    Search Online
+                    {t('admin:products.searchOnline')}
                   </button>
                 </div>
 
@@ -528,14 +580,14 @@ export const AdminProductFormPage: React.FC = () => {
             <div className="space-y-6">
               <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-3">
                 <h2 className="font-display text-lg font-semibold text-[#234B36]">
-                  Visibility & Merchandising
+                  {t('admin:products.visibilityHeading')}
                 </h2>
 
                 {[
-                  ['Available for purchase', isAvailable, setIsAvailable],
-                  ['Featured Product', isFeatured, setIsFeatured],
-                  ['Best Seller', isBestseller, setIsBestseller],
-                  ['New Arrival', isNewArrival, setIsNewArrival],
+                  [t('admin:products.availableForPurchase'), isAvailable, setIsAvailable],
+                  [t('admin:products.featuredProduct'), isFeatured, setIsFeatured],
+                  [t('admin:products.bestSeller'), isBestseller, setIsBestseller],
+                  [t('admin:products.newArrival'), isNewArrival, setIsNewArrival],
                 ].map(([label, val, setter]) => (
                   <label
                     key={String(label)}
@@ -563,7 +615,11 @@ export const AdminProductFormPage: React.FC = () => {
                   ) : (
                     <Save className="h-4 w-4" />
                   )}
-                  {saving ? 'Saving...' : isEdit ? 'Update Product' : 'Publish Product'}
+                  {saving
+                    ? t('admin:products.saving')
+                    : isEdit
+                    ? t('admin:products.updateProduct')
+                    : t('admin:products.publishProduct')}
                 </button>
               </section>
             </div>

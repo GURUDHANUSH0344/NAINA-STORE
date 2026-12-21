@@ -1,10 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { Category } from '../../types';
 import { getCategoryIcon } from '../../utils/icons';
+import { getLocalizedCategoryName } from '../../utils/localize';
 
 export const CategoryCard: React.FC<{ category: Category }> = ({ category }) => {
+  const { t, i18n } = useTranslation('customer');
   const Icon = getCategoryIcon(category.icon_name);
+  const displayName = getLocalizedCategoryName(category, i18n.language || 'en');
 
   return (
     <Link
@@ -15,7 +19,7 @@ export const CategoryCard: React.FC<{ category: Category }> = ({ category }) => 
         <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden bg-[#F1E8D5]/60 shrink-0">
           <img
             src={category.image_url}
-            alt={category.name}
+            alt={displayName}
             loading="lazy"
             className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
@@ -28,11 +32,11 @@ export const CategoryCard: React.FC<{ category: Category }> = ({ category }) => 
 
       <div className="space-y-1 min-w-0 w-full">
         <h3 className="font-display text-xs sm:text-sm font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2 break-words">
-          {category.name}
+          {displayName}
         </h3>
         {typeof category.product_count === 'number' && (
           <p className="text-[11px] sm:text-xs text-[#A47752] font-medium">
-            {category.product_count} {category.product_count === 1 ? 'product' : 'products'}
+            {t('categories.productCount', { count: category.product_count })}
           </p>
         )}
       </div>

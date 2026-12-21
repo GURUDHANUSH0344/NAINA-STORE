@@ -35,7 +35,7 @@
   }
 
   html {
-    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-family: "DM Sans", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     color: var(--color-dark-text);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -45,7 +45,11 @@
   h2,
   h3,
   .font-display {
-    font-family: "Fraunces", Georgia, serif;
+    font-family: "Fraunces", "Noto Sans Tamil", Georgia, serif;
+  }
+
+  html[lang="ta"] body {
+    line-height: 1.6;
   }
 
   /* Accessible keyboard focus indicators */

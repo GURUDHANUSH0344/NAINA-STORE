@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { analyticsService, type CustomerSummary } from '../../services/analyticsService';
 import { formatDate, formatINR } from '../../utils/format';
 
 export const AdminCustomersPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [customers, setCustomers] = useState<CustomerSummary[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,8 +33,8 @@ export const AdminCustomersPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Customer Management"
-      subtitle="View registered and guest customer order history and delivery details"
+      title={t('customers.title')}
+      subtitle={t('customers.subtitle')}
     >
       <div className="space-y-5">
         <div className="relative max-w-sm">

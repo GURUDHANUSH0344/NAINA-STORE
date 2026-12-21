@@ -56,8 +56,10 @@ export interface ShopSettings {
 export interface Category {
   id: string;
   name: string;
+  name_ta?: string;
   slug: string;
   description: string;
+  description_ta?: string;
   image_url: string;
   image_path: string;
   icon_name: string;
@@ -94,8 +96,10 @@ export interface Product {
   id: string;
   category_id: string;
   name: string;
+  name_ta?: string;
   slug: string;
   description: string;
+  description_ta?: string;
   price: number;
   unit: string;
   stock_quantity: number;
@@ -297,9 +301,11 @@ export interface AdminActivityLog {
 export interface CartItem {
   productId: string;
   name: string;
+  nameTa?: string;
   slug: string;
   categoryId: string;
   categoryName: string;
+  categoryNameTa?: string;
   price: number;
   unit: string;
   quantity: number;

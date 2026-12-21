@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Plus, RotateCcw, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { shopSettingsService } from '../../services/shopSettingsService';
 import { DEFAULT_DELIVERY_SETTINGS, useShopStore } from '../../store/shopStore';
 import type { DeliverySettings } from '../../types';
 
 export const AdminDeliveryPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const { deliverySettings, setDeliverySettings } = useShopStore();
   const [savedSnapshot, setSavedSnapshot] = useState<DeliverySettings>(deliverySettings);
   const [form, setForm] = useState<DeliverySettings>(deliverySettings);
@@ -75,8 +77,8 @@ export const AdminDeliveryPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Delivery Settings"
-      subtitle="Control delivery charge, minimum order amount, free delivery threshold, and availability"
+      title={t('delivery.title')}
+      subtitle={t('delivery.subtitle')}
     >
       <form onSubmit={handleSave} className="max-w-3xl space-y-6">
         <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { shopSettingsService } from '../../services/shopSettingsService';
 import type { HomepageSection, HomepageSectionType } from '../../types';
 
 export const AdminHomepagePage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [sections, setSections] = useState<HomepageSection[]>([]);
   const [editing, setEditing] = useState<HomepageSection | null>(null);
   const [newSection, setNewSection] = useState({
@@ -128,8 +130,8 @@ export const AdminHomepagePage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Homepage Management"
-      subtitle="Add, edit, reorder, show, or hide sections on the customer homepage"
+      title={t('homepage.title')}
+      subtitle={t('homepage.subtitle')}
     >
       <div className="space-y-6">
         {/* Existing Sections */}

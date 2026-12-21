@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardList, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { OrderStatusBadge } from '../../components/common/StatusBadge';
 import { useCartStore } from '../../store/cartStore';
@@ -9,6 +10,7 @@ import { formatDateTime, formatINR } from '../../utils/format';
 import type { Order } from '../../types';
 
 export const MyOrdersPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common']);
   const guestOrders = useCartStore((s) => s.guestOrders);
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -47,29 +49,32 @@ export const MyOrdersPage: React.FC = () => {
     <CustomerLayout>
       <div className="mx-auto max-w-6xl px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div>
-          <h1 className="font-display fluid-page-title font-bold text-[#234B36]">My Orders</h1>
+          <h1 className="font-display fluid-page-title font-bold text-[#234B36]">
+            {t('customer:orders.myOrdersTitle')}
+          </h1>
           <p className="text-sm text-[#26352B]/70 mt-1">
-            Track your recent Cash on Delivery orders placed from this device or look up any order
-            using its access token.
+            {t('customer:orders.myOrdersSubtitle')}
           </p>
         </div>
 
         {/* Orders List */}
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[#234B36]">Recent Orders</h2>
+          <h2 className="font-display text-xl font-semibold text-[#234B36]">
+            {t('customer:orders.recentOrders')}
+          </h2>
           {loading ? (
             <div className="rounded-2xl bg-white p-8 text-center text-sm text-[#26352B]/60">
-              Loading orders...
+              {t('customer:orders.loadingOrders')}
             </div>
           ) : orders.length === 0 ? (
             <div className="rounded-2xl bg-white border border-[#234B36]/10 p-10 text-center space-y-3">
               <ClipboardList className="h-10 w-10 mx-auto text-[#A47752]/50" />
-              <p className="text-sm text-[#26352B]/70">No orders found on this device yet.</p>
+              <p className="text-sm text-[#26352B]/70">{t('customer:orders.noOrdersYet')}</p>
               <Link
                 to="/products"
                 className="inline-block rounded-xl bg-[#234B36] px-5 py-2.5 text-xs font-semibold text-white"
               >
-                Shop Groceries
+                {t('customer:orders.shopGroceries')}
               </Link>
             </div>
           ) : (
@@ -92,8 +97,9 @@ export const MyOrdersPage: React.FC = () => {
                         <OrderStatusBadge status={order.order_status} />
                       </div>
                       <p className="text-xs text-[#26352B]/65 mt-1">
-                        {formatDateTime(order.created_at)} · {order.items?.length || 0} item(s) ·{' '}
-                        {order.payment_method}
+                        {formatDateTime(order.created_at)} ·{' '}
+                        {t('customer:orders.itemCount', { count: order.items?.length || 0 })} ·{' '}
+                        {t('common:paymentMethod.codBadge')}
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
@@ -104,7 +110,7 @@ export const MyOrdersPage: React.FC = () => {
                         to={detailHref}
                         className="rounded-xl border border-[#234B36]/25 px-4 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#F1E8D5]"
                       >
-                        Track & View Bill
+                        {t('customer:orders.trackViewBill')}
                       </Link>
                     </div>
                   </div>
@@ -117,21 +123,21 @@ export const MyOrdersPage: React.FC = () => {
         {/* Guest Order Token Lookup */}
         <section className="rounded-2xl bg-[#F1E8D5]/50 border border-[#A47752]/20 p-6 space-y-3">
           <h3 className="font-display text-base font-semibold text-[#234B36]">
-            Look Up Order by Order ID & Access Token
+            {t('customer:orders.lookupTitle')}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
-              placeholder="Order UUID"
+              placeholder={t('customer:orders.orderUuidPlaceholder')}
               className="rounded-xl border border-[#234B36]/20 bg-white px-3 py-2 text-xs"
             />
             <input
               type="text"
               value={lookupToken}
               onChange={(e) => setLookupToken(e.target.value)}
-              placeholder="Access Token"
+              placeholder={t('customer:orders.accessTokenPlaceholder')}
               className="rounded-xl border border-[#234B36]/20 bg-white px-3 py-2 text-xs"
             />
             <Link
@@ -143,7 +149,7 @@ export const MyOrdersPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#234B36] px-4 py-2 text-xs font-semibold text-white"
             >
               <Search className="h-3.5 w-3.5" />
-              View Order
+              {t('customer:orders.viewOrder')}
             </Link>
           </div>
         </section>

@@ -53,6 +53,10 @@ export const useCartStore = create<CartState>()(
               item.productId === product.id
                 ? {
                     ...item,
+                    name: product.name,
+                    nameTa: product.name_ta,
+                    categoryName: product.category?.name || item.categoryName,
+                    categoryNameTa: product.category?.name_ta || item.categoryNameTa,
                     quantity: nextQty,
                     price: Number(product.price),
                     stockQuantity: Number(product.stock_quantity),
@@ -68,9 +72,11 @@ export const useCartStore = create<CartState>()(
               {
                 productId: product.id,
                 name: product.name,
+                nameTa: product.name_ta,
                 slug: product.slug,
                 categoryId: product.category_id,
                 categoryName: product.category?.name || 'Grocery',
+                categoryNameTa: product.category?.name_ta,
                 price: Number(product.price),
                 unit: product.unit,
                 quantity,
@@ -123,6 +129,9 @@ export const useCartStore = create<CartState>()(
             return {
               ...item,
               name: fresh.name,
+              nameTa: fresh.name_ta,
+              categoryName: fresh.category?.name || item.categoryName,
+              categoryNameTa: fresh.category?.name_ta || item.categoryNameTa,
               price: Number(fresh.price),
               unit: fresh.unit,
               stockQuantity: Number(fresh.stock_quantity),

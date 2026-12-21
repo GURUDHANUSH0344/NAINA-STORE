@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { StockStatusBadge } from '../../components/common/StatusBadge';
 import { inventoryService } from '../../services/inventoryService';
 import type { Product } from '../../types';
 
 export const AdminInventoryPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<'all' | 'low' | 'out'>('all');
   const [loading, setLoading] = useState(true);
@@ -87,8 +89,8 @@ export const AdminInventoryPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Inventory Management"
-      subtitle="Monitor stock levels, adjust quantities, and manage low-stock alerts"
+      title={t('inventory.title')}
+      subtitle={t('inventory.subtitle')}
     >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -11,15 +11,20 @@ import {
   Plus,
   ShoppingBag,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { orderService } from '../../services/orderService';
 import { productService } from '../../services/productService';
 import { messageService } from '../../services/messageService';
 import { formatDateTime, formatINR } from '../../utils/format';
+import { getLocalizedProductName, getLocalizedUnit } from '../../utils/localize';
 import { OrderStatusBadge } from '../../components/common/StatusBadge';
 import type { Order, Product } from '../../types';
 
 export const AdminDashboardPage: React.FC = () => {
+  const { t, i18n } = useTranslation('admin');
+  const lang = i18n.language || 'en';
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -56,42 +61,42 @@ export const AdminDashboardPage: React.FC = () => {
 
   const stats = [
     {
-      label: 'Total Orders',
+      label: t('dashboard.stats.totalOrders'),
       value: orders.length,
       icon: ClipboardList,
       tone: 'bg-[#DCE8D9] text-[#234B36]',
       link: '/admin/orders',
     },
     {
-      label: 'Pending Orders',
+      label: t('dashboard.stats.pendingOrders'),
       value: pendingOrders.length,
       icon: ShoppingBag,
       tone: 'bg-amber-100 text-amber-800',
       link: '/admin/orders',
     },
     {
-      label: 'Collected Sales',
+      label: t('dashboard.stats.collectedSales'),
       value: formatINR(totalRevenue),
       icon: IndianRupee,
       tone: 'bg-[#F1E8D5] text-[#A47752]',
       link: '/admin/reports',
     },
     {
-      label: 'Total Products',
+      label: t('dashboard.stats.totalProducts'),
       value: products.length,
       icon: Package,
       tone: 'bg-blue-50 text-blue-700',
       link: '/admin/products',
     },
     {
-      label: 'Low / Out of Stock',
+      label: t('dashboard.stats.lowStock'),
       value: lowStockProducts.length,
       icon: AlertTriangle,
       tone: 'bg-red-50 text-red-700',
       link: '/admin/inventory',
     },
     {
-      label: 'Unread Messages',
+      label: t('dashboard.stats.unreadMessages'),
       value: unreadMessages,
       icon: MessageSquare,
       tone: 'bg-purple-50 text-purple-700',
@@ -100,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
   ];
 
   return (
-    <AdminLayout title="Dashboard Overview" subtitle="Live store health, orders, and quick actions">
+    <AdminLayout title={t('dashboard.title')} subtitle={t('dashboard.subtitle')}>
       <div className="space-y-6">
         {/* Quick actions */}
         <div className="flex flex-wrap gap-3">
@@ -109,27 +114,27 @@ export const AdminDashboardPage: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828] transition shadow-xs"
           >
             <Plus className="h-4 w-4" />
-            Add New Product
+            {t('dashboard.addNewProduct')}
           </Link>
           <Link
             to="/admin/orders"
             className="inline-flex items-center gap-2 rounded-xl border border-[#234B36]/20 bg-white px-4 py-2.5 text-sm font-medium text-[#234B36] hover:bg-[#DCE8D9]/40 transition"
           >
             <ClipboardList className="h-4 w-4" />
-            Manage Orders
+            {t('dashboard.manageOrders')}
           </Link>
           <Link
             to="/admin/settings"
             className="inline-flex items-center gap-2 rounded-xl border border-[#234B36]/20 bg-white px-4 py-2.5 text-sm font-medium text-[#234B36] hover:bg-[#DCE8D9]/40 transition"
           >
-            Edit Store Name & Contact
+            {t('dashboard.editStoreName')}
           </Link>
           <Link
             to="/admin/inventory"
             className="inline-flex items-center gap-2 rounded-xl border border-[#234B36]/20 bg-white px-4 py-2.5 text-sm font-medium text-[#234B36] hover:bg-[#DCE8D9]/40 transition"
           >
             <Boxes className="h-4 w-4" />
-            Update Stock
+            {t('dashboard.updateStock')}
           </Link>
         </div>
 
@@ -161,16 +166,20 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <section className="rounded-2xl bg-white border border-[#234B36]/10 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-lg font-semibold text-[#234B36]">Recent Orders</h2>
+              <h2 className="font-display text-lg font-semibold text-[#234B36]">
+                {t('dashboard.recentOrders')}
+              </h2>
               <Link
                 to="/admin/orders"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#234B36] hover:underline"
               >
-                View all <ArrowRight className="h-3.5 w-3.5" />
+                {t('dashboard.viewAll')} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             {orders.length === 0 ? (
-              <p className="text-sm text-[#26352B]/60 py-6 text-center">No orders placed yet.</p>
+              <p className="text-sm text-[#26352B]/60 py-6 text-center">
+                {t('dashboard.noOrdersYet')}
+              </p>
             ) : (
               <div className="divide-y divide-gray-100">
                 {orders.slice(0, 6).map((order) => (
@@ -202,27 +211,29 @@ export const AdminDashboardPage: React.FC = () => {
           <section className="rounded-2xl bg-white border border-[#234B36]/10 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-lg font-semibold text-[#234B36]">
-                Low Stock Alerts
+                {t('dashboard.lowStockAlerts')}
               </h2>
               <Link
                 to="/admin/inventory"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#234B36] hover:underline"
               >
-                Manage inventory <ArrowRight className="h-3.5 w-3.5" />
+                {t('dashboard.manageInventory')} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             {lowStockProducts.length === 0 ? (
               <p className="text-sm text-[#26352B]/60 py-6 text-center">
-                All products have healthy stock levels.
+                {t('dashboard.allStockHealthy')}
               </p>
             ) : (
               <div className="divide-y divide-gray-100">
                 {lowStockProducts.slice(0, 6).map((prod) => (
                   <div key={prod.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#26352B] truncate">{prod.name}</p>
+                      <p className="text-sm font-semibold text-[#26352B] truncate">
+                        {getLocalizedProductName(prod, lang)}
+                      </p>
                       <p className="text-xs text-[#26352B]/60">
-                        Threshold: {prod.low_stock_threshold} {prod.unit}
+                        {prod.low_stock_threshold} {getLocalizedUnit(prod.unit, lang)}
                       </p>
                     </div>
                     <span
@@ -232,7 +243,7 @@ export const AdminDashboardPage: React.FC = () => {
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {prod.stock_quantity} {prod.unit} left
+                      {prod.stock_quantity} {getLocalizedUnit(prod.unit, lang)}
                     </span>
                   </div>
                 ))}

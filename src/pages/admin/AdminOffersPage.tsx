@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { offerService } from '../../services/offerService';
@@ -10,6 +11,7 @@ import { formatDate, formatINR } from '../../utils/format';
 import type { Category, Offer, Product } from '../../types';
 
 export const AdminOffersPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const [offers, setOffers] = useState<Offer[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -115,8 +117,8 @@ export const AdminOffersPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Offers & Discounts"
-      subtitle="Create seasonal percentage or flat discounts verified on the backend"
+      title={t('offers.title')}
+      subtitle={t('offers.subtitle')}
     >
       <div className="space-y-6">
         <form

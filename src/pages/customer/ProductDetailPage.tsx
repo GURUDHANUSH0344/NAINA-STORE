@@ -2,15 +2,26 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, ShoppingBasket } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { ProductCard } from '../../components/products/ProductCard';
 import { StockStatusBadge } from '../../components/common/StatusBadge';
 import { productService } from '../../services/productService';
 import { useCartStore } from '../../store/cartStore';
+import { useShopStore } from '../../store/shopStore';
 import { formatINR } from '../../utils/format';
+import {
+  getLocalizedCategoryName,
+  getLocalizedProductDescription,
+  getLocalizedProductName,
+  getLocalizedUnit,
+} from '../../utils/localize';
 import type { Product } from '../../types';
 
 export const ProductDetailPage: React.FC = () => {
+  const { t, i18n } = useTranslation(['customer', 'common']);
+  const lang = i18n.language || 'en';
+  const { settings } = useShopStore();
   const { slug } = useParams<{ slug: string }>();
   const addItem = useCartStore((s) => s.addItem);
 
@@ -45,13 +56,22 @@ export const ProductDetailPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [slug]);
 
+  const displayName = getLocalizedProductName(product, lang);
+  const displayDesc = getLocalizedProductDescription(product, lang);
+  const displayCategory = getLocalizedCategoryName(
+    product?.category,
+    lang,
+    t('customer:products.freshGrocery')
+  );
+  const displayUnit = product ? getLocalizedUnit(product.unit, lang) : '';
+
   const handleAddToCart = () => {
     if (!product) return;
     const res = addItem(product, qty);
     if (!res.ok) {
-      toast.error(res.message || 'Unable to add product');
+      toast.error(res.message || t('common:notifications.unableToAdd'));
     } else {
-      toast.success(`Added ${qty} ${product.unit} of ${product.name} to cart`);
+      toast.success(t('common:notifications.addedToCart', { name: displayName }));
     }
   };
 
@@ -63,18 +83,20 @@ export const ProductDetailPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#234B36] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to All Products
+          {t('customer:sections.viewAllProducts')}
         </Link>
 
         {loading ? (
           <div className="rounded-3xl bg-white p-12 text-center text-sm text-[#26352B]/65">
-            Loading product details...
+            {t('common:actions.loading')}
           </div>
         ) : !product ? (
           <div className="rounded-3xl bg-white p-12 text-center space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#234B36]">Product Not Found</h2>
+            <h2 className="font-display text-2xl font-bold text-[#234B36]">
+              {t('customer:productDetail.notFound')}
+            </h2>
             <Link to="/products" className="text-sm font-semibold text-[#A47752] hover:underline">
-              Browse available groceries
+              {t('customer:productDetail.browseAll')}
             </Link>
           </div>
         ) : (
@@ -86,13 +108,13 @@ export const ProductDetailPage: React.FC = () => {
                   {activeImage ? (
                     <img
                       src={activeImage}
-                      alt={product.name}
+                      alt={displayName}
                       className="h-full w-full object-cover"
                     />
                   ) : (
                     <div className="text-center text-[#A47752]/60">
                       <ShoppingBasket className="h-14 w-14 mx-auto mb-2" />
-                      <span className="text-xs">No image uploaded</span>
+                      <span className="text-xs">{t('customer:products.freshGrocery')}</span>
                     </div>
                   )}
                 </div>
@@ -112,7 +134,7 @@ export const ProductDetailPage: React.FC = () => {
                       >
                         <img
                           src={img.image_url}
-                          alt={product.name}
+                          alt={displayName}
                           className="h-full w-full object-cover"
                         />
                       </button>
@@ -129,7 +151,7 @@ export const ProductDetailPage: React.FC = () => {
                       to={`/category/${product.category?.slug || ''}`}
                       className="text-xs font-semibold uppercase tracking-wider text-[#A47752] hover:underline"
                     >
-                      {product.category?.name || 'Grocery'}
+                      {displayCategory}
                     </Link>
                     <StockStatusBadge
                       stock={product.stock_quantity}
@@ -139,24 +161,29 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
 
                   <h1 className="font-display text-3xl font-bold text-[#234B36]">
-                    {product.name}
+                    {displayName}
                   </h1>
 
                   <div className="flex items-baseline gap-2 pt-1">
                     <span className="text-3xl font-bold text-[#234B36]">
                       {formatINR(product.price)}
                     </span>
-                    <span className="text-sm text-[#26352B]/65">per {product.unit}</span>
+                    <span className="text-sm text-[#26352B]/65">
+                      {t('customer:productDetail.per')} {displayUnit}
+                    </span>
                   </div>
 
                   <p className="text-sm text-[#26352B]/80 leading-relaxed pt-2">
-                    {product.description || 'Fresh quality grocery item from our store.'}
+                    {displayDesc ||
+                      t('customer:productDetail.defaultDescription', { shopName: settings.shop_name })}
                   </p>
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-gray-100">
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-medium text-[#26352B]">Quantity:</span>
+                    <span className="text-sm font-medium text-[#26352B]">
+                      {t('customer:productDetail.quantity')}:
+                    </span>
                     <div className="inline-flex items-center rounded-xl border border-[#234B36]/25 bg-[#F1E8D5]/40">
                       <button
                         type="button"
@@ -166,7 +193,7 @@ export const ProductDetailPage: React.FC = () => {
                         <Minus className="h-4 w-4" />
                       </button>
                       <span className="px-4 text-sm font-bold text-[#234B36]">
-                        {qty} {product.unit}
+                        {qty} {displayUnit}
                       </span>
                       <button
                         type="button"
@@ -188,8 +215,8 @@ export const ProductDetailPage: React.FC = () => {
                   >
                     <ShoppingBag className="h-5 w-5" />
                     {!product.is_available || product.stock_quantity <= 0
-                      ? 'Currently Out of Stock'
-                      : `Add to Cart · ${formatINR(product.price * qty)}`}
+                      ? t('customer:productDetail.unavailableBanner')
+                      : `${t('common:actions.addToCart')} · ${formatINR(product.price * qty)}`}
                   </button>
                 </div>
               </div>
@@ -198,7 +225,7 @@ export const ProductDetailPage: React.FC = () => {
             {similar.length > 0 && (
               <section className="space-y-5">
                 <h2 className="font-display text-2xl font-bold text-[#234B36]">
-                  Similar Products
+                  {t('customer:productDetail.similarProducts')}
                 </h2>
                 <div
                   className={`grid gap-3 sm:gap-5 ${

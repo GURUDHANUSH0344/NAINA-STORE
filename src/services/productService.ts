@@ -44,7 +44,10 @@ export const productService = {
     if (bestsellerOnly) query = query.eq('is_bestseller', true);
     if (newArrivalOnly) query = query.eq('is_new_arrival', true);
     if (search && search.trim()) {
-      query = query.or(`name.ilike.%${search.trim()}%,description.ilike.%${search.trim()}%`);
+      const q = search.trim();
+      query = query.or(
+        `name.ilike.%${q}%,description.ilike.%${q}%,name_ta.ilike.%${q}%`
+      );
     }
 
     switch (sortBy) {
@@ -137,6 +140,32 @@ export const productService = {
     assertSupabaseConfigured();
     const { data: userData } = await supabase.auth.getUser();
 
+    const baseRow = {
+      category_id: product.category_id,
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      price: product.price,
+      unit: product.unit,
+      stock_quantity: product.stock_quantity,
+      low_stock_threshold: product.low_stock_threshold,
+      is_available: product.is_available,
+      is_featured: product.is_featured,
+      is_bestseller: product.is_bestseller,
+      is_new_arrival: product.is_new_arrival,
+    };
+
+    const bilingualRow = {
+      ...baseRow,
+      name_ta: product.name_ta ?? '',
+      description_ta: product.description_ta ?? '',
+    };
+
+    const isMissingColumnErr = (err: { code?: string; message?: string } | null) => {
+      const msg = `${err?.code || ''} ${err?.message || ''}`.toLowerCase();
+      return msg.includes('column') || msg.includes('pgrst204') || msg.includes('42703');
+    };
+
     if (product.id) {
       const { data: previous } = await supabase
         .from('products')
@@ -144,25 +173,24 @@ export const productService = {
         .eq('id', product.id)
         .maybeSingle();
 
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('products')
-        .update({
-          category_id: product.category_id,
-          name: product.name,
-          slug: product.slug,
-          description: product.description,
-          price: product.price,
-          unit: product.unit,
-          stock_quantity: product.stock_quantity,
-          low_stock_threshold: product.low_stock_threshold,
-          is_available: product.is_available,
-          is_featured: product.is_featured,
-          is_bestseller: product.is_bestseller,
-          is_new_arrival: product.is_new_arrival,
-        })
+        .update(bilingualRow)
         .eq('id', product.id)
         .select('*')
         .single();
+
+      if (error && isMissingColumnErr(error)) {
+        const retry = await supabase
+          .from('products')
+          .update(baseRow)
+          .eq('id', product.id)
+          .select('*')
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (error) throw error;
 
       const action =
@@ -186,24 +214,22 @@ export const productService = {
       return data as Product;
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('products')
-      .insert({
-        category_id: product.category_id,
-        name: product.name,
-        slug: product.slug,
-        description: product.description,
-        price: product.price,
-        unit: product.unit,
-        stock_quantity: product.stock_quantity,
-        low_stock_threshold: product.low_stock_threshold,
-        is_available: product.is_available,
-        is_featured: product.is_featured,
-        is_bestseller: product.is_bestseller,
-        is_new_arrival: product.is_new_arrival,
-      })
+      .insert(bilingualRow)
       .select('*')
       .single();
+
+    if (error && isMissingColumnErr(error)) {
+      const retry = await supabase
+        .from('products')
+        .insert(baseRow)
+        .select('*')
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
+
     if (error) throw error;
 
     await supabase.from('admin_activity_logs').insert({

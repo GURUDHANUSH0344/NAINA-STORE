@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Lock, ShoppingBasket, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../store/authStore';
 import { useShopStore } from '../../store/shopStore';
 import { SupabaseNotice } from '../../components/common/SupabaseNotice';
+import { LanguageSwitcher } from '../../components/common/LanguageSwitcher';
 
 export const AdminLoginPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common']);
   const navigate = useNavigate();
   const { user, profile, refreshProfile } = useAuthStore();
   const { settings } = useShopStore();
@@ -25,7 +28,7 @@ export const AdminLoginPage: React.FC = () => {
     e.preventDefault();
     setErrorMsg('');
     if (!password) {
-      setErrorMsg('Please enter the admin password.');
+      setErrorMsg(t('admin:login.enterPassword'));
       return;
     }
 
@@ -33,7 +36,7 @@ export const AdminLoginPage: React.FC = () => {
     try {
       await authService.signInAdminWithPasswordOnly(password);
       await refreshProfile();
-      toast.success('Access granted');
+      toast.success(t('admin:login.granted'));
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
       const msg =
@@ -52,6 +55,9 @@ export const AdminLoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F1E8D5]/60 flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md space-y-5">
+        <div className="flex justify-end">
+          <LanguageSwitcher variant="admin" />
+        </div>
         <SupabaseNotice compact />
 
         <div className="rounded-3xl bg-white p-7 sm:p-8 shadow-lg border border-[#234B36]/15">
@@ -75,7 +81,7 @@ export const AdminLoginPage: React.FC = () => {
             </div>
 
             <h1 className="font-display text-2xl font-bold text-[#234B36] pt-1">
-              Admin Access
+              {t('admin:login.heading')}
             </h1>
           </div>
 
@@ -99,7 +105,7 @@ export const AdminLoginPage: React.FC = () => {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
+                  placeholder={t('admin:login.passwordPlaceholder')}
                   className="w-full rounded-xl border border-[#234B36]/25 bg-[#F1E8D5]/20 pl-10 pr-11 py-2.5 text-sm text-[#26352B] placeholder:text-[#26352B]/50 focus:border-[#234B36] focus:bg-white focus:outline-none"
                 />
                 <button
@@ -119,7 +125,7 @@ export const AdminLoginPage: React.FC = () => {
               className="w-full rounded-xl bg-[#234B36] py-3 text-sm font-semibold text-white hover:bg-[#1a3828] transition disabled:opacity-60 flex items-center justify-center gap-2 shadow-xs"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {submitting ? 'Verifying...' : 'Login'}
+              {submitting ? t('admin:login.verifying') : t('admin:login.loginButton')}
             </button>
           </form>
 
@@ -129,7 +135,7 @@ export const AdminLoginPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/50 px-4 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Store
+              {t('common:actions.backToStore')}
             </Link>
           </div>
         </div>

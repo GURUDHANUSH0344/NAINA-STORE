@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { shopSettingsService } from '../../services/shopSettingsService';
@@ -9,6 +10,7 @@ import { useShopStore } from '../../store/shopStore';
 import type { Banner, ShopColors } from '../../types';
 
 export const AdminBrandingPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const { settings, setSettings } = useShopStore();
   const [colors, setColors] = useState<ShopColors>(settings.colors);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -146,8 +148,8 @@ export const AdminBrandingPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title="Branding & Logo"
-      subtitle="Upload logo, favicon, theme colors, and promotional banners"
+      title={t('branding.title')}
+      subtitle={t('branding.subtitle')}
     >
       <div className="space-y-6 w-full min-w-0">
         {/* Logo & Favicon */}

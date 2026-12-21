@@ -8,10 +8,13 @@ import {
   X,
   Phone,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useShopStore } from '../../store/shopStore';
 import { useCartStore } from '../../store/cartStore';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export const CustomerHeader: React.FC = () => {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
   const { settings } = useShopStore();
   const items = useCartStore((s) => s.items);
@@ -66,7 +69,7 @@ export const CustomerHeader: React.FC = () => {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             className="lg:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#26352B] hover:bg-[#F1E8D5]"
-            aria-label="Toggle navigation menu"
+            aria-label={t('nav.toggleMenu')}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -97,51 +100,53 @@ export const CustomerHeader: React.FC = () => {
         </div>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-5" aria-label="Main navigation">
           <NavLink to="/" className={navLinkClass} end>
-            Home
+            {t('nav.home')}
           </NavLink>
           <NavLink to="/categories" className={navLinkClass}>
-            Categories
+            {t('nav.categories')}
           </NavLink>
           <NavLink to="/products" className={navLinkClass}>
-            All Products
+            {t('nav.allProducts')}
           </NavLink>
           <NavLink to="/my-orders" className={navLinkClass}>
-            My Orders
+            {t('nav.myOrders')}
           </NavLink>
           <NavLink to="/contact" className={navLinkClass}>
-            Contact Us
+            {t('nav.contactUs')}
           </NavLink>
         </nav>
 
-        {/* Search + Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Search + Language Switcher + Cart */}
+        <div className="flex items-center gap-2">
           <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative">
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search groceries..."
-              aria-label="Search groceries"
-              className="w-48 xl:w-64 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/40 pl-3.5 pr-9 py-2 text-sm text-[#26352B] placeholder:text-[#26352B]/50 focus:border-[var(--color-primary)] focus:bg-white focus:outline-none"
+              placeholder={t('nav.searchPlaceholder')}
+              aria-label={t('nav.searchPlaceholder')}
+              className="w-40 xl:w-56 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/40 pl-3 pr-8 py-2 text-xs sm:text-sm text-[#26352B] placeholder:text-[#26352B]/50 focus:border-[var(--color-primary)] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
-              aria-label="Search"
+              aria-label={t('nav.searchLabel')}
               className="absolute right-2.5 text-[#234B36]/70 hover:text-[#234B36]"
             >
               <Search className="h-4 w-4" />
             </button>
           </form>
 
+          <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
+
           <Link
             to="/cart"
-            className="relative inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 py-2 text-sm font-semibold text-white hover:opacity-95 transition shadow-xs"
-            aria-label="Shopping cart"
+            className="relative inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-[var(--color-primary)] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:opacity-95 transition shadow-xs shrink-0"
+            aria-label={t('nav.shoppingCart')}
           >
             <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
+            <span className="hidden sm:inline">{t('nav.cart')}</span>
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F1E8D5] px-1.5 text-xs font-bold text-[#234B36]">
               {items.length > 0 ? items.length : totalCount}
             </span>
@@ -149,33 +154,35 @@ export const CustomerHeader: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Search & Drawer */}
+      {/* Mobile Search, Language Switcher & Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#234B36]/10 bg-white px-4 py-4 space-y-4">
+        <div className="lg:hidden border-t border-[#234B36]/10 bg-white px-4 py-4 space-y-3">
           <form onSubmit={handleSearchSubmit} className="relative flex items-center">
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search rice, oil, vegetables..."
+              placeholder={t('nav.mobileSearchPlaceholder')}
               className="w-full rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/40 pl-3.5 pr-10 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none"
             />
-            <button type="submit" className="absolute right-3 text-[#234B36]">
+            <button type="submit" aria-label={t('nav.searchLabel')} className="absolute right-3 text-[#234B36]">
               <Search className="h-4 w-4" />
             </button>
           </form>
 
+          <LanguageSwitcher variant="drawer" />
+
           <nav className="grid grid-cols-2 gap-2">
             {[
-              { to: '/', label: 'Home' },
-              { to: '/categories', label: 'Categories' },
-              { to: '/products', label: 'All Products' },
-              { to: '/my-orders', label: 'My Orders' },
-              { to: '/contact', label: 'Contact Us' },
-              { to: '/cart', label: 'Shopping Cart' },
+              { to: '/', label: t('nav.home') },
+              { to: '/categories', label: t('nav.categories') },
+              { to: '/products', label: t('nav.allProducts') },
+              { to: '/my-orders', label: t('nav.myOrders') },
+              { to: '/contact', label: t('nav.contactUs') },
+              { to: '/cart', label: t('nav.shoppingCart') },
             ].map((item) => (
               <Link
-                key={item.label}
+                key={item.to}
                 to={item.to}
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-xl bg-[#F1E8D5]/50 px-3.5 py-2.5 text-sm font-medium text-[#26352B] hover:bg-[#DCE8D9]"

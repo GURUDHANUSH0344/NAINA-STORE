@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, MapPin, Phone, User } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { OrderStatusBadge, PaymentStatusBadge } from '../../components/common/StatusBadge';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
@@ -17,6 +18,7 @@ const STATUS_ACTIONS: Array<{ status: OrderStatus; label: string }> = [
 ];
 
 export const AdminOrderDetailPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common']);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -75,8 +77,8 @@ export const AdminOrderDetailPage: React.FC = () => {
 
   return (
     <AdminLayout
-      title={order ? `Order ${order.order_number}` : 'Order Details'}
-      subtitle="Manage fulfillment workflow, Cash on Delivery collection, and itemized snapshot"
+      title={order ? `${order.order_number}` : t('admin:orders.title')}
+      subtitle={t('admin:orders.subtitle')}
     >
       <div className="space-y-6">
         <button
