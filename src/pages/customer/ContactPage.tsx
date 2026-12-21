@@ -119,9 +119,9 @@ export const ContactPage: React.FC = () => {
 
   return (
     <CustomerLayout>
-      <div className="mx-auto max-w-6xl px-4 py-10 space-y-8">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4 py-6 sm:py-10 space-y-6 sm:space-y-8">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#234B36]">
+          <h1 className="font-display fluid-page-title font-bold text-[#234B36]">
             Contact {settings.shop_name}
           </h1>
           <p className="text-sm text-[#26352B]/70 mt-1">
@@ -131,22 +131,22 @@ export const ContactPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Store Info */}
-          <div className="rounded-3xl bg-white border border-[#234B36]/10 p-6 sm:p-8 shadow-xs space-y-5">
+          <div className="min-w-0 rounded-3xl bg-white border border-[#234B36]/10 p-5 sm:p-8 shadow-xs space-y-5">
             <h2 className="font-display text-xl font-bold text-[#234B36]">Store Information</h2>
-            <div className="space-y-4 text-sm text-[#26352B]">
+            <div className="space-y-4 text-sm text-[#26352B] min-w-0">
               <p className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-[#A47752] shrink-0 mt-0.5" />
-                <span>
+                <span className="break-words min-w-0">
                   {settings.address}, {settings.city}, {settings.state} {settings.postal_code}
                 </span>
               </p>
               <p className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-[#A47752] shrink-0" />
-                <span>{settings.phone}</span>
+                <span className="break-all min-w-0">{settings.phone}</span>
               </p>
               <p className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-[#A47752] shrink-0" />
-                <span>{settings.email}</span>
+                <span className="break-all min-w-0">{settings.email}</span>
               </p>
               <p className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-[#A47752] shrink-0" />
@@ -177,8 +177,8 @@ export const ContactPage: React.FC = () => {
           </div>
 
           {/* Live Messaging Form / Thread */}
-          <div className="rounded-3xl bg-white border border-[#234B36]/10 p-6 sm:p-8 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 rounded-3xl bg-white border border-[#234B36]/10 p-5 sm:p-8 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl font-bold text-[#234B36]">
                 Message {settings.shop_name}
               </h2>
@@ -266,17 +266,17 @@ export const ContactPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <form onSubmit={handleSendFollowUp} className="flex gap-2">
+                <form onSubmit={handleSendFollowUp} className="flex gap-2 min-w-0">
                   <input
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Type a follow-up message..."
-                    className="flex-1 rounded-xl border border-[#234B36]/20 px-3.5 py-2 text-sm"
+                    className="flex-1 min-w-0 rounded-xl border border-[#234B36]/20 px-3.5 py-2 text-sm"
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-[#234B36] px-4 py-2 text-sm font-semibold text-white"
+                    className="rounded-xl bg-[#234B36] px-4 py-2 text-sm font-semibold text-white shrink-0"
                   >
                     Send
                   </button>

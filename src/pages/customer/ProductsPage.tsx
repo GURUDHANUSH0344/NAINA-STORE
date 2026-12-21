@@ -204,7 +204,13 @@ export const ProductsPage: React.FC = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div
+              className={`grid gap-3 sm:gap-5 ${
+                products.length === 1
+                  ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                  : 'grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+              }`}
+            >
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

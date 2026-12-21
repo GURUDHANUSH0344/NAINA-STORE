@@ -45,10 +45,10 @@ export const MyOrdersPage: React.FC = () => {
 
   return (
     <CustomerLayout>
-      <div className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#234B36]">My Orders</h1>
-          <p className="text-sm text-[#26352B]/70">
+          <h1 className="font-display fluid-page-title font-bold text-[#234B36]">My Orders</h1>
+          <p className="text-sm text-[#26352B]/70 mt-1">
             Track your recent Cash on Delivery orders placed from this device or look up any order
             using its access token.
           </p>

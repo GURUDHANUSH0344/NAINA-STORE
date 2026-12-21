@@ -44,20 +44,20 @@ export const StockStatusBadge: React.FC<{
 }> = ({ stock, threshold, isAvailable }) => {
   if (!isAvailable || stock <= 0) {
     return (
-      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-red-800 shrink-0">
         Out of Stock
       </span>
     );
   }
   if (stock <= threshold) {
     return (
-      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-amber-800 shrink-0">
         Low Stock ({stock})
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-[#DCE8D9] px-2.5 py-0.5 text-xs font-semibold text-[#234B36]">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#DCE8D9] px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-[#234B36] shrink-0">
       In Stock
     </span>
   );

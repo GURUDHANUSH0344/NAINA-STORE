@@ -9,10 +9,10 @@ export const CategoryCard: React.FC<{ category: Category }> = ({ category }) => 
   return (
     <Link
       to={`/category/${category.slug}`}
-      className="group rounded-2xl border border-[#234B36]/10 bg-white p-4 flex flex-col items-center text-center gap-3 shadow-xs hover:shadow-md hover:border-[#234B36]/30 transition-all duration-200"
+      className="group w-full min-w-0 rounded-2xl border border-[#234B36]/10 bg-white p-3 sm:p-4 flex flex-col items-center text-center gap-2.5 sm:gap-3 shadow-xs hover:shadow-md hover:border-[#234B36]/30 transition-all duration-200"
     >
       {category.image_url ? (
-        <div className="h-20 w-20 rounded-2xl overflow-hidden bg-[#F1E8D5]/60">
+        <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden bg-[#F1E8D5]/60 shrink-0">
           <img
             src={category.image_url}
             alt={category.name}
@@ -21,17 +21,17 @@ export const CategoryCard: React.FC<{ category: Category }> = ({ category }) => 
           />
         </div>
       ) : (
-        <div className="h-16 w-16 rounded-2xl bg-[#DCE8D9]/70 text-[var(--color-primary)] flex items-center justify-center group-hover:bg-[var(--color-primary)] group-hover:text-white transition-colors">
-          <Icon className="h-7 w-7" />
+        <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-[#DCE8D9]/70 text-[var(--color-primary)] flex items-center justify-center group-hover:bg-[var(--color-primary)] group-hover:text-white transition-colors shrink-0">
+          <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
       )}
 
-      <div className="space-y-1">
-        <h3 className="font-display text-sm font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2">
+      <div className="space-y-1 min-w-0 w-full">
+        <h3 className="font-display text-xs sm:text-sm font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2 break-words">
           {category.name}
         </h3>
         {typeof category.product_count === 'number' && (
-          <p className="text-xs text-[#A47752] font-medium">
+          <p className="text-[11px] sm:text-xs text-[#A47752] font-medium">
             {category.product_count} {category.product_count === 1 ? 'product' : 'products'}
           </p>
         )}

@@ -16,9 +16,9 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
   const bill = calculateBill(items, deliverySettings, selectedOffer);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1E8D5]/25">
+    <div className="min-h-screen w-full flex flex-col bg-[#F1E8D5]/25">
       <CustomerHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full min-w-0">{children}</main>
 
       {/* Mobile Sticky Cart Bar */}
       {items.length > 0 && (

@@ -242,7 +242,7 @@ export const HomePage: React.FC = () => {
                 Categories will appear here once Supabase is connected and seeded.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                 {visibleCats.map((cat) => (
                   <CategoryCard key={cat.id} category={cat} />
                 ))}
@@ -281,7 +281,13 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div
+              className={`grid gap-3 sm:gap-5 ${
+                !loading && list.length === 1
+                  ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                  : 'grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+              }`}
+            >
               {loading
                 ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
                 : list.map((p) => <ProductCard key={p.id} product={p} />)}

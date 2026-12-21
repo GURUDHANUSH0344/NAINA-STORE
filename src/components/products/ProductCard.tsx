@@ -30,10 +30,10 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const isOutOfStock = !product.is_available || product.stock_quantity <= 0;
 
   return (
-    <div className="group flex flex-col rounded-2xl border border-[#234B36]/10 bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#234B36]/25 transition-all duration-200">
+    <div className="group w-full min-w-0 flex flex-col rounded-2xl border border-[#234B36]/10 bg-white overflow-hidden shadow-xs hover:shadow-md hover:border-[#234B36]/25 transition-all duration-200">
       <Link
         to={`/product/${product.slug}`}
-        className="relative block aspect-[4/3] bg-[#F1E8D5]/40 overflow-hidden"
+        className="relative block w-full aspect-[4/3] bg-[#F1E8D5]/40 overflow-hidden"
       >
         {primaryImage ? (
           <img
@@ -63,10 +63,10 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         </div>
       </Link>
 
-      <div className="flex-1 p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
-            <span className="text-[11px] sm:text-xs font-medium text-[#A47752] truncate max-w-[110px] sm:max-w-none">
+      <div className="flex-1 min-w-0 p-2.5 sm:p-4 flex flex-col justify-between gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1 mb-1 min-w-0">
+            <span className="min-w-0 flex-1 text-[11px] sm:text-xs font-medium text-[#A47752] truncate">
               {product.category?.name || 'Grocery'}
             </span>
             <StockStatusBadge
@@ -76,16 +76,16 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             />
           </div>
 
-          <Link to={`/product/${product.slug}`}>
-            <h3 className="font-display text-sm sm:text-base font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2">
+          <Link to={`/product/${product.slug}`} className="block min-w-0">
+            <h3 className="font-display text-sm sm:text-base font-semibold text-[#26352B] group-hover:text-[var(--color-primary)] line-clamp-2 break-words">
               {product.name}
             </h3>
           </Link>
         </div>
 
-        <div className="space-y-2.5 pt-1">
-          <div className="flex items-baseline justify-between">
-            <div>
+        <div className="space-y-2 sm:space-y-2.5 pt-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <div className="min-w-0 truncate">
               <span className="text-base sm:text-lg font-bold text-[var(--color-primary)]">
                 {formatINR(product.price)}
               </span>
@@ -93,24 +93,24 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
             {cartItem ? (
-              <div className="flex-1 min-h-[40px] flex items-center justify-between rounded-xl border border-[#234B36] bg-[#DCE8D9]/50 px-1.5 sm:px-2 py-1">
+              <div className="flex-1 min-w-0 min-h-[38px] sm:min-h-[40px] flex items-center justify-between rounded-xl border border-[#234B36] bg-[#DCE8D9]/50 px-1 sm:px-2 py-1">
                 <button
                   type="button"
                   onClick={() => handleChangeQty(cartItem.quantity - 1)}
-                  className="rounded-lg p-1.5 text-[#234B36] hover:bg-white"
+                  className="rounded-lg p-1 sm:p-1.5 text-[#234B36] hover:bg-white shrink-0"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
-                <span className="text-xs sm:text-sm font-bold text-[#234B36] truncate px-1">
+                <span className="text-[11px] sm:text-sm font-bold text-[#234B36] truncate px-0.5 sm:px-1">
                   {cartItem.quantity} {product.unit}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleChangeQty(cartItem.quantity + 1)}
-                  className="rounded-lg p-1.5 text-[#234B36] hover:bg-white"
+                  className="rounded-lg p-1 sm:p-1.5 text-[#234B36] hover:bg-white shrink-0"
                   aria-label="Increase quantity"
                 >
                   <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -121,7 +121,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                 type="button"
                 disabled={isOutOfStock}
                 onClick={handleAdd}
-                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-2.5 sm:px-3 py-2 text-xs font-semibold text-white hover:opacity-95 transition disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
+                className="flex-1 min-w-0 min-h-[38px] sm:min-h-[40px] inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[var(--color-primary)] px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-white hover:opacity-95 transition disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
               >
                 <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="truncate">{isOutOfStock ? 'Unavailable' : 'Add to Cart'}</span>
@@ -130,7 +130,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
             <Link
               to={`/product/${product.slug}`}
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border border-[#234B36]/20 p-2 text-[#234B36] hover:bg-[#F1E8D5] transition shrink-0"
+              className="min-h-[38px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] inline-flex items-center justify-center rounded-xl border border-[#234B36]/20 p-1.5 sm:p-2 text-[#234B36] hover:bg-[#F1E8D5] transition shrink-0"
               title="View Details"
               aria-label={`View details for ${product.name}`}
             >
