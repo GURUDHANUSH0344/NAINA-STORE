@@ -10,12 +10,14 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { useCartStore } from '../../store/cartStore';
 import { useShopStore } from '../../store/shopStore';
 import { calculateBill, roundMoney } from '../../services/billingService';
 import { formatINR } from '../../utils/format';
-import { getLocalizedField, getLocalizedUnit } from '../../utils/localize';
+import { getLocalizedProductName, getLocalizedUnit } from '../../utils/localize';
+import type { Product } from '../../types';
 
 export const CartPage: React.FC = () => {
   const { t, i18n } = useTranslation(['customer', 'common']);
@@ -28,12 +30,36 @@ export const CartPage: React.FC = () => {
     removeItem,
     clearCart,
     setSelectedOfferId,
+    syncCartItemMetadata,
   } = useCartStore();
   const { deliverySettings, activeOffers, fetchStoreConfig } = useShopStore();
 
   useEffect(() => {
     fetchStoreConfig();
   }, [fetchStoreConfig]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || items.length === 0) return;
+    const ids = items.map((i) => i.productId);
+    supabase
+      .from('products')
+      .select('*, category:categories(*), images:product_images(*)')
+      .in('id', ids)
+      .then(({ data, error }) => {
+        if (!error && data) {
+          syncCartItemMetadata(
+            (data as Product[]).map((p) => ({
+              ...p,
+              price: Number(p.price),
+              stock_quantity: Number(p.stock_quantity),
+              low_stock_threshold: Number(p.low_stock_threshold),
+            }))
+          );
+        }
+      });
+    // Sync once on cart load when item IDs change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length, syncCartItemMetadata]);
 
   const selectedOffer = activeOffers.find((o) => o.id === selectedOfferId) || null;
   const bill = calculateBill(items, deliverySettings, selectedOffer);
@@ -92,7 +118,10 @@ export const CartPage: React.FC = () => {
             <div className="lg:col-span-2 space-y-3">
               {items.map((item) => {
                 const lineTotal = roundMoney(item.price * item.quantity);
-                const displayName = getLocalizedField(item.name, item.nameTa, lang);
+                const displayName = getLocalizedProductName(
+                  { name: item.name, name_ta: item.nameTa },
+                  lang
+                );
                 const displayUnit = getLocalizedUnit(item.unit, lang);
                 return (
                   <div

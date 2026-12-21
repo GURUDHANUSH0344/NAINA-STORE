@@ -243,6 +243,7 @@ export interface OrderItem {
   order_id: string;
   product_id: string | null;
   product_name: string;
+  product_name_ta?: string;
   unit_price: number;
   unit: string;
   quantity: number;

@@ -6,7 +6,7 @@ import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { OrderStatusBadge, PaymentStatusBadge } from '../../components/common/StatusBadge';
 import { orderService } from '../../services/orderService';
 import { formatDateTime, formatINR } from '../../utils/format';
-import { getLocalizedUnit } from '../../utils/localize';
+import { getLocalizedProductName, getLocalizedUnit } from '../../utils/localize';
 import type { Order, OrderItem, OrderStatusHistory } from '../../types';
 
 export const OrderDetailPage: React.FC = () => {
@@ -117,7 +117,11 @@ export const OrderDetailPage: React.FC = () => {
                 {items.map((item) => (
                   <div key={item.id} className="py-2.5 flex justify-between gap-3 text-sm">
                     <span>
-                      {item.product_name} ({item.quantity} {getLocalizedUnit(item.unit, lang)} ×{' '}
+                      {getLocalizedProductName(
+                        { name: item.product_name, name_ta: item.product_name_ta },
+                        lang
+                      )}{' '}
+                      ({item.quantity} {getLocalizedUnit(item.unit, lang)} ×{' '}
                       {formatINR(item.unit_price)})
                     </span>
                     <span className="font-semibold shrink-0">{formatINR(item.line_total)}</span>

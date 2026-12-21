@@ -1,6 +1,6 @@
 import type { BillSummary, CartItem, DeliverySettings, Offer } from '../types';
 import { formatINR } from '../utils/format';
-import { getLocalizedField, getLocalizedUnit } from '../utils/localize';
+import { getLocalizedProductName, getLocalizedUnit } from '../utils/localize';
 
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -124,7 +124,10 @@ export function generateWhatsAppOrderMessage(params: {
 
   items.forEach((item, idx) => {
     const lineTotal = roundMoney(item.price * item.quantity);
-    const displayName = getLocalizedField(item.name, item.nameTa, language);
+    const displayName = getLocalizedProductName(
+      { name: item.name, name_ta: item.nameTa },
+      language
+    );
     const displayUnit = getLocalizedUnit(item.unit, language);
     lines.push(`${idx + 1}. ${displayName}`);
     lines.push(`   ${isTamil ? 'அளவு' : 'Quantity'}: ${item.quantity} ${displayUnit}`);

@@ -3,24 +3,65 @@ import {
   getLocalizedCategoryName,
   getLocalizedProductName,
   getLocalizedUnit,
+  matchesBilingualSearch,
 } from '../../utils/localize';
 import { calculateBill, generateWhatsAppOrderMessage } from '../billingService';
 
 describe('Bilingual English & Tamil Localization', () => {
-  it('falls back to English when Tamil product/category translation is missing', () => {
-    expect(getLocalizedProductName({ name: 'Ponni Rice', name_ta: '' }, 'ta')).toBe('Ponni Rice');
+  it('uses database Tamil names, curated grocery glossary, and English fallback for brands', () => {
     expect(getLocalizedProductName({ name: 'Ponni Rice', name_ta: 'பொன்னி அரிசி' }, 'ta')).toBe(
       'பொன்னி அரிசி'
     );
+    expect(getLocalizedProductName({ name: 'Eggs', name_ta: '' }, 'ta')).toBe('முட்டைகள்');
+    expect(getLocalizedProductName({ name: 'jaya gold', name_ta: '' }, 'ta')).toBe('jaya gold');
     expect(getLocalizedProductName({ name: 'Ponni Rice', name_ta: 'பொன்னி அரிசி' }, 'en')).toBe(
       'Ponni Rice'
     );
 
     expect(
-      getLocalizedCategoryName({ name: 'Fruits & Vegetables', slug: 'fruits-vegetables' }, 'ta')
+      getLocalizedCategoryName({ name: 'Fruits & Vegetables', slug: 'fruits-and-vegetables' }, 'ta')
     ).toBe('பழங்கள் & காய்கறிகள்');
     expect(getLocalizedUnit('kg', 'ta')).toBe('கிலோ');
     expect(getLocalizedUnit('kg', 'en')).toBe('kg');
+  });
+
+  it('matches bilingual product searches in both English and Tamil', () => {
+    const riceProduct = {
+      id: 'p-rice',
+      category_id: 'c-rice',
+      name: 'jaya gold',
+      name_ta: '',
+      slug: 'bestforidlydosa',
+      description: '',
+      description_ta: '',
+      price: 60,
+      unit: 'kg',
+      stock_quantity: 25,
+      low_stock_threshold: 5,
+      is_available: true,
+      is_featured: false,
+      is_bestseller: false,
+      is_new_arrival: false,
+      created_at: '',
+      updated_at: '',
+      category: {
+        id: 'c-rice',
+        name: 'Rice, Grains & Cereals',
+        slug: 'rice-grains-and-cereals',
+        description: '',
+        image_url: '',
+        image_path: '',
+        icon_name: '',
+        display_order: 2,
+        is_active: true,
+        created_at: '',
+        updated_at: '',
+      },
+    };
+
+    expect(matchesBilingualSearch(riceProduct, 'Rice')).toBe(true);
+    expect(matchesBilingualSearch(riceProduct, 'அரிசி')).toBe(true);
+    expect(matchesBilingualSearch(riceProduct, 'jaya')).toBe(true);
   });
 
   it('generates WhatsApp order messages in Tamil and English while keeping ₹ currency', () => {

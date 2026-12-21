@@ -9,7 +9,7 @@ import { SupabaseNotice } from '../../components/common/SupabaseNotice';
 import { categoryService } from '../../services/categoryService';
 import { productService, type ProductQueryOptions } from '../../services/productService';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { getLocalizedCategoryName, getLocalizedField } from '../../utils/localize';
+import { getLocalizedCategoryDescription, getLocalizedCategoryName } from '../../utils/localize';
 import type { Category, Product } from '../../types';
 
 const PAGE_SIZE = 16;
@@ -105,8 +105,7 @@ export const ProductsPage: React.FC = () => {
               : t('customer:products.allTitle')}
           </h1>
           <p className="text-sm text-[#26352B]/70">
-            {(activeCategory &&
-              getLocalizedField(activeCategory.description, activeCategory.description_ta, lang)) ||
+            {(activeCategory && getLocalizedCategoryDescription(activeCategory, lang)) ||
               t('customer:products.allSubtitle')}
           </p>
         </div>

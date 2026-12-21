@@ -16,7 +16,7 @@ import {
 } from '../../services/billingService';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { buildWhatsAppUrl, formatINR } from '../../utils/format';
-import { getLocalizedField, getLocalizedUnit } from '../../utils/localize';
+import { getLocalizedField, getLocalizedProductName, getLocalizedUnit } from '../../utils/localize';
 import type { DeliverySettings, Offer, Product, ShopSettings } from '../../types';
 
 interface CheckoutValues {
@@ -431,7 +431,10 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="divide-y divide-gray-100 max-h-60 overflow-y-auto">
                 {items.map((item) => {
-                  const displayName = getLocalizedField(item.name, item.nameTa, lang);
+                  const displayName = getLocalizedProductName(
+                    { name: item.name, name_ta: item.nameTa },
+                    lang
+                  );
                   const displayUnit = getLocalizedUnit(item.unit, lang);
                   return (
                     <div key={item.productId} className="py-2 flex justify-between gap-3 text-xs">

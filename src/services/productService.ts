@@ -1,5 +1,6 @@
 import { assertSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Product, ProductImage } from '../types';
+import { matchesBilingualSearch } from '../utils/localize';
 
 export interface ProductQueryOptions {
   categoryId?: string;
@@ -43,12 +44,8 @@ export const productService = {
     if (featuredOnly) query = query.eq('is_featured', true);
     if (bestsellerOnly) query = query.eq('is_bestseller', true);
     if (newArrivalOnly) query = query.eq('is_new_arrival', true);
-    if (search && search.trim()) {
-      const q = search.trim();
-      query = query.or(
-        `name.ilike.%${q}%,description.ilike.%${q}%,name_ta.ilike.%${q}%`
-      );
-    }
+
+    const hasSearch = Boolean(search && search.trim());
 
     switch (sortBy) {
       case 'name_asc':
@@ -67,14 +64,19 @@ export const productService = {
         query = query.order('created_at', { ascending: false });
     }
 
-    const from = (page - 1) * pageSize;
-    const to = from + pageSize - 1;
-    query = query.range(from, to);
+    if (hasSearch) {
+      // Fetch matching scope and apply bilingual matching across English, Tamil, and categories safely
+      query = query.range(0, 299);
+    } else {
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+    }
 
     const { data, count, error } = await query;
     if (error) throw error;
 
-    const products = ((data as Product[]) || []).map((p) => ({
+    let products = ((data as Product[]) || []).map((p) => ({
       ...p,
       price: Number(p.price),
       stock_quantity: Number(p.stock_quantity),
@@ -84,6 +86,15 @@ export const productService = {
         return a.display_order - b.display_order;
       }),
     }));
+
+    if (hasSearch && search) {
+      const filtered = products.filter((p) => matchesBilingualSearch(p, search));
+      const from = (page - 1) * pageSize;
+      return {
+        products: filtered.slice(from, from + pageSize),
+        total: filtered.length,
+      };
+    }
 
     return { products, total: count ?? products.length };
   },
@@ -136,7 +147,7 @@ export const productService = {
     product: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'category' | 'images'> & {
       id?: string;
     }
-  ): Promise<Product> {
+  ): Promise<Product & { _missingTamilColumns?: boolean }> {
     assertSupabaseConfigured();
     const { data: userData } = await supabase.auth.getUser();
 
@@ -166,6 +177,8 @@ export const productService = {
       return msg.includes('column') || msg.includes('pgrst204') || msg.includes('42703');
     };
 
+    let missingTamilColumns = false;
+
     if (product.id) {
       const { data: previous } = await supabase
         .from('products')
@@ -181,6 +194,7 @@ export const productService = {
         .single();
 
       if (error && isMissingColumnErr(error)) {
+        missingTamilColumns = true;
         const retry = await supabase
           .from('products')
           .update(baseRow)
@@ -211,7 +225,7 @@ export const productService = {
           stock_quantity: data.stock_quantity,
         },
       });
-      return data as Product;
+      return { ...(data as Product), _missingTamilColumns: missingTamilColumns };
     }
 
     let { data, error } = await supabase
@@ -221,6 +235,7 @@ export const productService = {
       .single();
 
     if (error && isMissingColumnErr(error)) {
+      missingTamilColumns = true;
       const retry = await supabase
         .from('products')
         .insert(baseRow)
@@ -240,7 +255,7 @@ export const productService = {
       entity_id: data.id,
       details: { name: data.name, price: data.price },
     });
-    return data as Product;
+    return { ...(data as Product), _missingTamilColumns: missingTamilColumns };
   },
 
   async deleteProduct(id: string): Promise<void> {

@@ -257,7 +257,13 @@ export const AdminProductFormPage: React.FC = () => {
         );
       }
 
-      toast.success(isEdit ? 'Product updated successfully!' : 'Product published to store!');
+      if (saved._missingTamilColumns && (nameTa.trim() || descriptionTa.trim())) {
+        toast.warning(
+          'Product saved, but Tamil columns are not yet in Supabase. Run supabase/migrations/003_bilingual_en_ta.sql in Supabase SQL Editor to store custom Tamil names/descriptions.'
+        );
+      } else {
+        toast.success(isEdit ? 'Product updated successfully!' : 'Product published to store!');
+      }
       navigate('/admin/products');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save product');
