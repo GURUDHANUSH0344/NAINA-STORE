@@ -2,7 +2,7 @@ import {
   handleImageImportRequest,
   type ImportImagePayload,
   type ServerEnv,
-} from './_lib/imageSearchCore.ts';
+} from './_lib/imageSearchCore.js';
 
 declare const process: { env: ServerEnv };
 
