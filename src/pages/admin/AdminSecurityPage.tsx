@@ -144,11 +144,33 @@ export const AdminSecurityPage: React.FC = () => {
         </div>
 
         {/* Admin Activity Logs */}
-        <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs">
+        <section className="min-w-0 rounded-2xl bg-white p-4 sm:p-6 border border-[#234B36]/10 shadow-xs">
           <h2 className="font-display text-lg font-semibold text-[#234B36] mb-4">
             Admin Activity Audit Logs
           </h2>
-          <div className="overflow-x-auto">
+          <div className="md:hidden space-y-2.5">
+            {logs.length === 0 ? (
+              <p className="text-xs text-center text-[#26352B]/60 py-4">No activity logged yet.</p>
+            ) : (
+              logs.map((log) => (
+                <div
+                  key={log.id}
+                  className="rounded-xl border border-gray-100 bg-[#F1E8D5]/25 p-3 space-y-1 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#234B36]">{log.action}</span>
+                    <span className="text-[11px] text-[#26352B]/60">
+                      {formatDateTime(log.created_at)}
+                    </span>
+                  </div>
+                  <p className="text-[#26352B]/75 break-words">
+                    {log.entity_type} ({log.entity_id})
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F1E8D5]/60 uppercase text-[#26352B]/70">
                 <tr>

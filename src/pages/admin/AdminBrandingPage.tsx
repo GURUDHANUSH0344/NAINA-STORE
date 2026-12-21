@@ -149,10 +149,10 @@ export const AdminBrandingPage: React.FC = () => {
       title="Branding & Logo"
       subtitle="Upload logo, favicon, theme colors, and promotional banners"
     >
-      <div className="space-y-6">
+      <div className="space-y-6 w-full min-w-0">
         {/* Logo & Favicon */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-6 border border-[#234B36]/10 shadow-xs">
             <h2 className="font-display text-lg font-semibold text-[#234B36] mb-3">Shop Logo</h2>
             <ImageUploader
               bucket="shop-assets"
@@ -164,7 +164,7 @@ export const AdminBrandingPage: React.FC = () => {
             />
           </div>
 
-          <div className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs">
+          <div className="min-w-0 rounded-2xl bg-white p-4 sm:p-6 border border-[#234B36]/10 shadow-xs">
             <h2 className="font-display text-lg font-semibold text-[#234B36] mb-3">
               Website Favicon
             </h2>
@@ -179,9 +179,9 @@ export const AdminBrandingPage: React.FC = () => {
         </div>
 
         {/* Theme Colors */}
-        <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
+        <section className="min-w-0 rounded-2xl bg-white p-4 sm:p-6 border border-[#234B36]/10 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h2 className="font-display text-lg font-semibold text-[#234B36]">
                 Theme Color Palette
               </h2>
@@ -200,32 +200,32 @@ export const AdminBrandingPage: React.FC = () => {
                   darkText: '#26352B',
                 })
               }
-              className="text-xs font-medium text-[#A47752] hover:underline"
+              className="text-xs font-medium text-[#A47752] hover:underline text-left"
             >
               Reset to Forest Green & Beige Default
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
             {(
               [
-                ['primary', 'Forest Green (Primary)'],
+                ['primary', 'Forest Green'],
                 ['beige', 'Warm Beige'],
                 ['earth', 'Earth Brown'],
                 ['softGreen', 'Soft Green'],
                 ['darkText', 'Dark Text'],
               ] as const
             ).map(([key, label]) => (
-              <div key={key} className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#26352B]">{label}</label>
-                <div className="flex items-center gap-2 rounded-xl border border-[#234B36]/20 p-2">
+              <div key={key} className="min-w-0 space-y-1.5">
+                <label className="block text-xs font-medium text-[#26352B] truncate">{label}</label>
+                <div className="flex items-center gap-2 rounded-xl border border-[#234B36]/20 p-2 min-w-0">
                   <input
                     type="color"
                     value={colors[key]}
                     onChange={(e) => setColors({ ...colors, [key]: e.target.value })}
-                    className="h-8 w-8 rounded cursor-pointer border-0"
+                    className="h-8 w-8 rounded cursor-pointer border-0 shrink-0"
                   />
-                  <span className="text-xs font-mono">{colors[key]}</span>
+                  <span className="text-xs font-mono truncate">{colors[key]}</span>
                 </div>
               </div>
             ))}
@@ -235,7 +235,7 @@ export const AdminBrandingPage: React.FC = () => {
             type="button"
             disabled={savingColors}
             onClick={handleSaveColors}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828] disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828] disabled:opacity-60"
           >
             {savingColors ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Save Theme Colors
@@ -243,18 +243,18 @@ export const AdminBrandingPage: React.FC = () => {
         </section>
 
         {/* Banners */}
-        <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-5">
+        <section className="min-w-0 rounded-2xl bg-white p-4 sm:p-6 border border-[#234B36]/10 shadow-xs space-y-5">
           <h2 className="font-display text-lg font-semibold text-[#234B36]">
             Homepage & Promotional Banners
           </h2>
 
           <form
             onSubmit={handleCreateBanner}
-            className="rounded-2xl bg-[#F1E8D5]/40 p-4 border border-[#A47752]/20 space-y-4"
+            className="rounded-2xl bg-[#F1E8D5]/40 p-4 border border-[#A47752]/20 space-y-4 min-w-0"
           >
             <h3 className="text-sm font-semibold text-[#234B36]">Add New Banner</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium mb-1">Banner Title *</label>
                 <input
                   type="text"
@@ -265,7 +265,7 @@ export const AdminBrandingPage: React.FC = () => {
                   className="w-full rounded-xl border border-[#234B36]/20 bg-white px-3 py-2 text-sm"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium mb-1">Placement</label>
                 <select
                   value={newBanner.placement}
@@ -282,7 +282,7 @@ export const AdminBrandingPage: React.FC = () => {
                   <option value="offer">Offer Banner</option>
                 </select>
               </div>
-              <div className="md:col-span-2">
+              <div className="md:col-span-2 min-w-0">
                 <label className="block text-xs font-medium mb-1">Subtitle</label>
                 <input
                   type="text"
@@ -292,7 +292,7 @@ export const AdminBrandingPage: React.FC = () => {
                   className="w-full rounded-xl border border-[#234B36]/20 bg-white px-3 py-2 text-sm"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium mb-1">Button Text</label>
                 <input
                   type="text"
@@ -301,7 +301,7 @@ export const AdminBrandingPage: React.FC = () => {
                   className="w-full rounded-xl border border-[#234B36]/20 bg-white px-3 py-2 text-sm"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-medium mb-1">Button Destination Link</label>
                 <input
                   type="text"
@@ -330,24 +330,29 @@ export const AdminBrandingPage: React.FC = () => {
             <button
               type="submit"
               disabled={savingBanner}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828]"
             >
               <Plus className="h-4 w-4" />
               {savingBanner ? 'Adding...' : 'Add Banner'}
             </button>
           </form>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {banners.map((b) => (
               <div
                 key={b.id}
-                className="rounded-2xl border border-[#234B36]/15 overflow-hidden bg-white flex flex-col"
+                className="min-w-0 rounded-2xl border border-[#234B36]/15 overflow-hidden bg-white flex flex-col"
               >
                 {b.image_url && (
-                  <img src={b.image_url} alt={b.title} className="h-36 w-full object-cover" />
+                  <img
+                    src={b.image_url}
+                    alt={b.title}
+                    className="h-36 w-full object-cover"
+                    loading="lazy"
+                  />
                 )}
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full bg-[#DCE8D9] px-2.5 py-0.5 text-[11px] font-semibold text-[#234B36] uppercase">
                         {b.placement}
@@ -360,10 +365,12 @@ export const AdminBrandingPage: React.FC = () => {
                         {b.is_active ? 'Active' : 'Hidden'}
                       </span>
                     </div>
-                    <h4 className="font-display text-base font-semibold mt-2">{b.title}</h4>
-                    <p className="text-xs text-[#26352B]/70 mt-1">{b.subtitle}</p>
+                    <h4 className="font-display text-base font-semibold mt-2 break-words">
+                      {b.title}
+                    </h4>
+                    <p className="text-xs text-[#26352B]/70 mt-1 break-words">{b.subtitle}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
                     <button
                       type="button"
                       onClick={() => handleToggleBanner(b)}

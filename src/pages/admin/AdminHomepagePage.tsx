@@ -156,7 +156,7 @@ export const AdminHomepagePage: React.FC = () => {
                   <p className="text-xs text-[#26352B]/65 mt-0.5 truncate">{sec.subtitle}</p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     disabled={idx === 0}

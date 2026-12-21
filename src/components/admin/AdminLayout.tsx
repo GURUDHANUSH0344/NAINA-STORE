@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -20,6 +20,8 @@ import {
   Menu,
   X,
   ExternalLink,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '../../store/authStore';
@@ -52,6 +54,20 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
   const { signOut, profile } = useAuthStore();
   const { settings } = useShopStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Default collapsed on tablet widths (768px-1023px), expanded on desktop (1024px+)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 && window.innerWidth < 1024 : false
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drawerOpen) {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen]);
 
   const handleLogout = async () => {
     await signOut();
@@ -59,89 +75,137 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
     navigate('/admin/login');
   };
 
-  const renderNavItems = () => (
-    <nav className="space-y-1">
+  const renderNavItems = (collapsed = false) => (
+    <nav className="space-y-1" aria-label="Admin navigation">
       {ADMIN_NAV.map((item) => {
         const Icon = item.icon;
         return (
           <NavLink
             key={item.to}
             to={item.to}
+            title={collapsed ? item.label : undefined}
             onClick={() => setDrawerOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+              `flex items-center ${
+                collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+              } rounded-xl py-2.5 text-sm font-medium transition ${
                 isActive
                   ? 'bg-[#F1E8D5] text-[#234B36] font-semibold shadow-xs'
-                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white'
               }`
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{item.label}</span>
+            {!collapsed && <span className="truncate">{item.label}</span>}
           </NavLink>
         );
       })}
       <button
         type="button"
+        title={collapsed ? 'Logout' : undefined}
         onClick={handleLogout}
-        className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-200 hover:bg-red-500/20 hover:text-white transition mt-3"
+        className={`w-full flex items-center ${
+          collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+        } rounded-xl py-2.5 text-sm font-medium text-red-200 hover:bg-red-500/20 hover:text-white transition mt-3`}
       >
         <LogOut className="h-4 w-4 shrink-0" />
-        <span>Logout</span>
+        {!collapsed && <span>Logout</span>}
       </button>
     </nav>
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F1E8D5]/30">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col bg-[#234B36] text-white shrink-0">
-        <div className="p-5 border-b border-white/15">
-          <Link to="/admin/dashboard" className="block">
-            <span className="font-display text-lg font-bold text-[#F1E8D5] block truncate">
-              {settings.shop_name}
-            </span>
-            <span className="text-xs text-white/70">Admin Control Center</span>
-          </Link>
+    <div className="h-[100dvh] w-full flex overflow-hidden bg-[#F1E8D5]/30 box-border">
+      {/* Tablet & Desktop Collapsible Sidebar (fixed height, independent vertical scroll) */}
+      <aside
+        className={`hidden md:flex flex-col h-full min-h-0 shrink-0 bg-[#234B36] text-white transition-[width] duration-200 ${
+          sidebarCollapsed ? 'w-[72px]' : 'w-64'
+        }`}
+      >
+        <div
+          className={`shrink-0 border-b border-white/15 flex items-center ${
+            sidebarCollapsed ? 'justify-center p-3' : 'justify-between p-4'
+          } gap-2`}
+        >
+          {!sidebarCollapsed && (
+            <Link to="/admin/dashboard" className="min-w-0 flex-1">
+              <span className="font-display text-base font-bold text-[#F1E8D5] block truncate">
+                {settings.shop_name}
+              </span>
+              <span className="text-[11px] text-white/70 block truncate">
+                Admin Control Center
+              </span>
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white shrink-0"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
+          </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">{renderNavItems()}</div>
-        <div className="p-4 border-t border-white/15 text-xs text-white/75">
-          <p className="font-medium text-white truncate">{profile?.full_name || 'Store Admin'}</p>
-          <p className="truncate opacity-80">{profile?.email}</p>
+
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2.5">
+          {renderNavItems(sidebarCollapsed)}
         </div>
+
+        {!sidebarCollapsed && (
+          <div className="shrink-0 p-3.5 border-t border-white/15 text-xs text-white/75">
+            <p className="font-medium text-white truncate">{profile?.full_name || 'Store Admin'}</p>
+            <p className="truncate opacity-80">{profile?.email}</p>
+          </div>
+        )}
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer (< 768px) */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-72 bg-[#234B36] text-white flex flex-col h-full shadow-2xl">
-            <div className="p-4 border-b border-white/15 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true">
+          <div className="w-64 max-w-[82vw] bg-[#234B36] text-white flex flex-col h-full min-h-0 shadow-2xl">
+            <div className="shrink-0 p-4 border-b border-white/15 flex items-center justify-between gap-2">
               <span className="font-display font-bold text-[#F1E8D5] truncate">
                 {settings.shop_name} Admin
               </span>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-1.5 hover:bg-white/10"
+                className="rounded-lg p-1.5 hover:bg-white/10 shrink-0"
+                aria-label="Close admin menu"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-3">{renderNavItems()}</div>
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2.5">
+              {renderNavItems(false)}
+            </div>
+            <div className="shrink-0 p-3.5 border-t border-white/15 text-xs text-white/75">
+              <p className="font-medium text-white truncate">{profile?.full_name || 'Store Admin'}</p>
+              <p className="truncate opacity-80">{profile?.email}</p>
+            </div>
           </div>
-          <div className="flex-1 bg-black/40" onClick={() => setDrawerOpen(false)} />
+          <div
+            className="flex-1 bg-black/45 backdrop-blur-[1px]"
+            onClick={() => setDrawerOpen(false)}
+          />
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white border-b border-[#234B36]/10 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+      {/* Main Content Column (independent vertical scroll, never overflows viewport) */}
+      <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col overflow-hidden">
+        <header className="shrink-0 z-30 bg-white border-b border-[#234B36]/10 px-3 sm:px-5 lg:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {/* Mobile drawer toggle */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
-              className="lg:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#234B36] hover:bg-[#F1E8D5]"
+              className="md:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#234B36] hover:bg-[#F1E8D5] shrink-0"
               aria-label="Open admin menu"
             >
               <Menu className="h-5 w-5" />
@@ -150,7 +214,9 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
               <h1 className="font-display text-base sm:text-xl font-bold text-[#234B36] truncate">
                 {title}
               </h1>
-              {subtitle && <p className="hidden sm:block text-xs text-[#26352B]/65 truncate">{subtitle}</p>}
+              {subtitle && (
+                <p className="hidden sm:block text-xs text-[#26352B]/65 truncate">{subtitle}</p>
+              )}
             </div>
           </div>
 
@@ -160,13 +226,15 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/60 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition shrink-0"
           >
-            <span className="hidden min-[380px]:inline">View Storefront</span>
-            <span className="min-[380px]:hidden">Store</span>
+            <span className="hidden min-[400px]:inline">View Storefront</span>
+            <span className="min-[400px]:hidden">Store</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6">
+          <div className="mx-auto w-full max-w-7xl min-w-0 box-border pb-6">{children}</div>
+        </main>
       </div>
     </div>
   );

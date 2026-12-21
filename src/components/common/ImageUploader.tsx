@@ -123,11 +123,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const displayUrl = previewUrl || currentUrl;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 w-full min-w-0">
       {label && <p className="text-sm font-medium text-[#26352B]">{label}</p>}
 
       <div
-        className={`relative overflow-hidden rounded-2xl border-2 border-dashed border-[#A47752]/40 bg-[#F1E8D5]/40 flex items-center justify-center ${aspectClass}`}
+        className={`relative overflow-hidden rounded-2xl border-2 border-dashed border-[#A47752]/40 bg-[#F1E8D5]/40 flex items-center justify-center max-w-full ${aspectClass}`}
       >
         {displayUrl ? (
           <>

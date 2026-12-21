@@ -101,9 +101,9 @@ export const AdminMessagesPage: React.FC = () => {
       title="Customer Messages"
       subtitle="Real-time inbox for customer enquiries and order support"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-h-[540px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-h-[480px] min-w-0">
         {/* Conversation List */}
-        <div className="rounded-2xl bg-white border border-[#234B36]/10 p-4 flex flex-col">
+        <div className="min-w-0 rounded-2xl bg-white border border-[#234B36]/10 p-4 flex flex-col">
           <div className="relative mb-3">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#A47752]" />
             <input
@@ -147,7 +147,7 @@ export const AdminMessagesPage: React.FC = () => {
         </div>
 
         {/* Thread View */}
-        <div className="lg:col-span-2 rounded-2xl bg-white border border-[#234B36]/10 flex flex-col overflow-hidden">
+        <div className="min-w-0 lg:col-span-2 rounded-2xl bg-white border border-[#234B36]/10 flex flex-col overflow-hidden">
           {activeConv ? (
             <>
               <div className="border-b border-gray-100 px-5 py-4 bg-[#F1E8D5]/30">
