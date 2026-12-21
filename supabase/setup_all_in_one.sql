@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 -- NAINA STORE â€” Complete PostgreSQL Schema, Functions, Triggers, RLS & Storage
 -- ============================================================================
 
@@ -94,6 +94,11 @@ CREATE TABLE IF NOT EXISTS public.product_images (
   storage_path TEXT NOT NULL,
   is_primary BOOLEAN NOT NULL DEFAULT FALSE,
   display_order INTEGER NOT NULL DEFAULT 0,
+  source_provider TEXT NOT NULL DEFAULT 'upload',
+  source_image_id TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  attribution TEXT NOT NULL DEFAULT '',
+  imported_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

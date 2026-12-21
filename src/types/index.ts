@@ -68,6 +68,13 @@ export interface Category {
   updated_at: string;
 }
 
+export type ImageSourceProvider =
+  | 'upload'
+  | 'camera'
+  | 'openverse'
+  | 'wikimedia'
+  | 'openfoodfacts';
+
 export interface ProductImage {
   id: string;
   product_id: string;
@@ -75,6 +82,11 @@ export interface ProductImage {
   storage_path: string;
   is_primary: boolean;
   display_order: number;
+  source_provider?: ImageSourceProvider | string;
+  source_image_id?: string;
+  source_url?: string;
+  attribution?: string;
+  imported_at?: string | null;
   created_at: string;
 }
 

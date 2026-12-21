@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Save, Star, Trash2 } from 'lucide-react';
+import { ArrowLeft, Globe, Loader2, Save, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { OnlineImageSearchModal } from '../../components/admin/OnlineImageSearchModal';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { categoryService } from '../../services/categoryService';
 import { productService } from '../../services/productService';
 import { storageService } from '../../services/storageService';
+import type { ImportedOnlineImageResult } from '../../services/onlineImageService';
 import { slugify } from '../../utils/format';
 import type { Category, ProductImage } from '../../types';
 
@@ -37,8 +39,18 @@ export const AdminProductFormPage: React.FC = () => {
 
   const [existingImages, setExistingImages] = useState<ProductImage[]>([]);
   const [queuedImages, setQueuedImages] = useState<
-    Array<{ publicUrl: string; storagePath: string; isPrimary: boolean }>
+    Array<{
+      publicUrl: string;
+      storagePath: string;
+      isPrimary: boolean;
+      sourceProvider?: string;
+      sourceImageId?: string;
+      sourceUrl?: string;
+      attribution?: string;
+      importedAt?: string;
+    }>
   >([]);
+  const [onlineSearchOpen, setOnlineSearchOpen] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -97,6 +109,7 @@ export const AdminProductFormPage: React.FC = () => {
           storagePath: res.storagePath,
           isPrimary: isFirst,
           displayOrder: existingImages.length + 1,
+          sourceProvider: 'upload',
         });
         setExistingImages((prev) => [...prev, created]);
       } catch (err) {
@@ -105,8 +118,51 @@ export const AdminProductFormPage: React.FC = () => {
     } else {
       setQueuedImages((prev) => [
         ...prev,
-        { ...res, isPrimary: prev.length === 0 },
+        { ...res, isPrimary: prev.length === 0, sourceProvider: 'upload' },
       ]);
+    }
+  };
+
+  const handleImportedOnlineImage = async (
+    res: ImportedOnlineImageResult & { setAsPrimary: boolean }
+  ) => {
+    if (isEdit && id) {
+      const makePrimary = res.setAsPrimary || existingImages.length === 0;
+      const created = await productService.addProductImage({
+        productId: id,
+        imageUrl: res.publicUrl,
+        storagePath: res.storagePath,
+        isPrimary: makePrimary,
+        displayOrder: existingImages.length + 1,
+        sourceProvider: res.sourceProvider,
+        sourceImageId: res.sourceImageId,
+        sourceUrl: res.sourceUrl,
+        attribution: res.attribution,
+        importedAt: res.importedAt,
+      });
+      setExistingImages((prev) =>
+        makePrimary
+          ? [...prev.map((img) => ({ ...img, is_primary: false })), created]
+          : [...prev, created]
+      );
+    } else {
+      setQueuedImages((prev) => {
+        const makePrimary = res.setAsPrimary || prev.length === 0;
+        const base = makePrimary ? prev.map((q) => ({ ...q, isPrimary: false })) : prev;
+        return [
+          ...base,
+          {
+            publicUrl: res.publicUrl,
+            storagePath: res.storagePath,
+            isPrimary: makePrimary,
+            sourceProvider: res.sourceProvider,
+            sourceImageId: res.sourceImageId,
+            sourceUrl: res.sourceUrl,
+            attribution: res.attribution,
+            importedAt: res.importedAt,
+          },
+        ];
+      });
     }
   };
 
@@ -181,6 +237,11 @@ export const AdminProductFormPage: React.FC = () => {
               storagePath: img.storagePath,
               isPrimary: img.isPrimary,
               displayOrder: idx + 1,
+              sourceProvider: img.sourceProvider,
+              sourceImageId: img.sourceImageId,
+              sourceUrl: img.sourceUrl,
+              attribution: img.attribution,
+              importedAt: img.importedAt,
             })
           )
         );
@@ -339,14 +400,30 @@ export const AdminProductFormPage: React.FC = () => {
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
-                <h2 className="font-display text-lg font-semibold text-[#234B36]">
-                  Product Photos (Gallery & Camera)
-                </h2>
+              <section className="rounded-2xl bg-white p-5 sm:p-6 border border-[#234B36]/10 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-[#234B36]">
+                      Product Images
+                    </h2>
+                    <p className="text-xs text-[#26352B]/65">
+                      Use Search Online, Upload from Gallery, or Capture from Camera.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOnlineSearchOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#1a3828] shadow-xs transition"
+                  >
+                    <Globe className="h-4 w-4 text-[#F1E8D5]" />
+                    Search Online
+                  </button>
+                </div>
+
                 <ImageUploader
                   bucket="product-images"
                   folder={selectedCategorySlug}
-                  label="Add a product photo"
+                  label="Or upload from Gallery / Capture from Camera"
                   onUploaded={handleUploadedImage}
                 />
 
@@ -399,11 +476,18 @@ export const AdminProductFormPage: React.FC = () => {
                           img.isPrimary ? 'border-[#234B36] bg-[#DCE8D9]/30' : 'border-gray-200'
                         }`}
                       >
-                        <img
-                          src={img.publicUrl}
-                          alt="Uploaded"
-                          className="h-28 w-full object-cover rounded-lg"
-                        />
+                        <div className="relative">
+                          <img
+                            src={img.publicUrl}
+                            alt="Uploaded"
+                            className="h-28 w-full object-cover rounded-lg"
+                          />
+                          {img.sourceProvider && img.sourceProvider !== 'upload' && (
+                            <span className="absolute top-1.5 left-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-[#234B36]">
+                              {img.sourceProvider}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center justify-between">
                           <button
                             type="button"
@@ -418,10 +502,17 @@ export const AdminProductFormPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              setQueuedImages((prev) => prev.filter((_, i) => i !== idx))
-                            }
-                            className="text-red-600"
+                            onClick={() => {
+                              void storageService.deleteImage('product-images', img.storagePath).catch(() => {});
+                              setQueuedImages((prev) => {
+                                const next = prev.filter((_, i) => i !== idx);
+                                if (img.isPrimary && next.length > 0 && !next.some((n) => n.isPrimary)) {
+                                  next[0] = { ...next[0], isPrimary: true };
+                                }
+                                return next;
+                              });
+                            }}
+                            className="text-red-600 p-1 hover:bg-red-50 rounded"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -479,6 +570,14 @@ export const AdminProductFormPage: React.FC = () => {
           </form>
         )}
       </div>
+
+      <OnlineImageSearchModal
+        open={onlineSearchOpen}
+        onClose={() => setOnlineSearchOpen(false)}
+        initialQuery={name}
+        categorySlug={selectedCategorySlug}
+        onImported={handleImportedOnlineImage}
+      />
     </AdminLayout>
   );
 };

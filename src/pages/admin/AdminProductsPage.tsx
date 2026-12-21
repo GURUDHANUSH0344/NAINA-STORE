@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit2, Plus, Search, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Edit2, Globe, Plus, Search, ShoppingBasket, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { OnlineImageSearchModal } from '../../components/admin/OnlineImageSearchModal';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { StockStatusBadge } from '../../components/common/StatusBadge';
 import { productService } from '../../services/productService';
@@ -18,6 +19,7 @@ export const AdminProductsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [imageSearchProduct, setImageSearchProduct] = useState<Product | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -157,7 +159,15 @@ export const AdminProductsPage: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                    <button
+                      type="button"
+                      onClick={() => setImageSearchProduct(p)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#A47752]/35 px-3 py-2 text-xs font-medium text-[#234B36] hover:bg-[#F1E8D5]"
+                    >
+                      <Globe className="h-3.5 w-3.5 text-[#A47752]" />
+                      Search Online
+                    </button>
                     <Link
                       to={`/admin/products/edit/${p.id}`}
                       className="inline-flex items-center gap-1 rounded-xl border border-[#234B36]/20 px-3 py-2 text-xs font-medium text-[#234B36] hover:bg-[#F1E8D5]"
@@ -250,6 +260,15 @@ export const AdminProductsPage: React.FC = () => {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setImageSearchProduct(p)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#A47752]/35 px-2.5 py-1.5 text-xs font-medium text-[#234B36] hover:bg-[#F1E8D5]"
+                              title="Search Online Image"
+                            >
+                              <Globe className="h-3.5 w-3.5 text-[#A47752]" />
+                              Search Online
+                            </button>
                             <Link
                               to={`/admin/products/edit/${p.id}`}
                               className="inline-flex items-center gap-1 rounded-lg border border-[#234B36]/20 px-2.5 py-1.5 text-xs font-medium text-[#234B36] hover:bg-[#F1E8D5]"
@@ -289,6 +308,33 @@ export const AdminProductsPage: React.FC = () => {
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {imageSearchProduct && (
+        <OnlineImageSearchModal
+          open={Boolean(imageSearchProduct)}
+          onClose={() => setImageSearchProduct(null)}
+          initialQuery={imageSearchProduct.name}
+          categorySlug={imageSearchProduct.category?.slug || 'general'}
+          onImported={async (res) => {
+            await productService.addProductImage({
+              productId: imageSearchProduct.id,
+              imageUrl: res.publicUrl,
+              storagePath: res.storagePath,
+              isPrimary:
+                res.setAsPrimary ||
+                !imageSearchProduct.images ||
+                imageSearchProduct.images.length === 0,
+              displayOrder: (imageSearchProduct.images?.length || 0) + 1,
+              sourceProvider: res.sourceProvider,
+              sourceImageId: res.sourceImageId,
+              sourceUrl: res.sourceUrl,
+              attribution: res.attribution,
+              importedAt: res.importedAt,
+            });
+            await load();
+          }}
+        />
+      )}
     </AdminLayout>
   );
 };

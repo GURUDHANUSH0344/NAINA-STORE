@@ -170,7 +170,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/25 bg-white px-3 py-2 text-xs font-medium text-[#234B36] hover:bg-[#DCE8D9]/50 transition"
         >
           <ImagePlus className="h-4 w-4" />
-          Choose from Gallery
+          Upload from Gallery
         </button>
 
         <button
@@ -179,7 +179,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#A47752]/40 bg-white px-3 py-2 text-xs font-medium text-[#A47752] hover:bg-[#F1E8D5] transition"
         >
           <Camera className="h-4 w-4" />
-          Capture Photo
+          Capture from Camera
         </button>
 
         {pendingFile && (

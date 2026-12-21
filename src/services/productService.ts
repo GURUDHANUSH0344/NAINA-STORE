@@ -237,6 +237,11 @@ export const productService = {
     storagePath: string;
     isPrimary: boolean;
     displayOrder: number;
+    sourceProvider?: string;
+    sourceImageId?: string;
+    sourceUrl?: string;
+    attribution?: string;
+    importedAt?: string | null;
   }): Promise<ProductImage> {
     assertSupabaseConfigured();
     if (params.isPrimary) {
@@ -245,15 +250,49 @@ export const productService = {
         .update({ is_primary: false })
         .eq('product_id', params.productId);
     }
+
+    const baseRow = {
+      product_id: params.productId,
+      image_url: params.imageUrl,
+      storage_path: params.storagePath,
+      is_primary: params.isPrimary,
+      display_order: params.displayOrder,
+    };
+
+    const hasMetadata = Boolean(
+      params.sourceProvider ||
+        params.sourceImageId ||
+        params.sourceUrl ||
+        params.attribution ||
+        params.importedAt
+    );
+
+    if (hasMetadata) {
+      const { data, error } = await supabase
+        .from('product_images')
+        .insert({
+          ...baseRow,
+          source_provider: params.sourceProvider || 'upload',
+          source_image_id: params.sourceImageId || '',
+          source_url: params.sourceUrl || '',
+          attribution: params.attribution || '',
+          imported_at: params.importedAt || null,
+        })
+        .select('*')
+        .single();
+
+      if (!error) return data as ProductImage;
+
+      // Graceful fallback if migration 002 columns have not been applied in Supabase yet
+      const msg = `${error.code || ''} ${error.message || ''}`.toLowerCase();
+      if (!msg.includes('column') && !msg.includes('pgrst204') && !msg.includes('42703')) {
+        throw error;
+      }
+    }
+
     const { data, error } = await supabase
       .from('product_images')
-      .insert({
-        product_id: params.productId,
-        image_url: params.imageUrl,
-        storage_path: params.storagePath,
-        is_primary: params.isPrimary,
-        display_order: params.displayOrder,
-      })
+      .insert(baseRow)
       .select('*')
       .single();
     if (error) throw error;

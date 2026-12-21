@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Star } from 'lucide-react';
+import { Globe, Star, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { OnlineImageSearchModal } from '../../components/admin/OnlineImageSearchModal';
 import { ImageUploader } from '../../components/common/ImageUploader';
 import { productService } from '../../services/productService';
 import { storageService } from '../../services/storageService';
+import type { ImportedOnlineImageResult } from '../../services/onlineImageService';
 import type { Product, ProductImage } from '../../types';
 
 export const AdminImagesPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProductId, setSelectedProductId] = useState('');
+  const [onlineSearchOpen, setOnlineSearchOpen] = useState(false);
 
   const load = async () => {
     try {
@@ -57,26 +60,58 @@ export const AdminImagesPage: React.FC = () => {
     }
   };
 
+  const handleOnlineImported = async (
+    res: ImportedOnlineImageResult & { setAsPrimary: boolean }
+  ) => {
+    if (!selectedProduct) return;
+    await productService.addProductImage({
+      productId: selectedProduct.id,
+      imageUrl: res.publicUrl,
+      storagePath: res.storagePath,
+      isPrimary: res.setAsPrimary || !selectedProduct.images || selectedProduct.images.length === 0,
+      displayOrder: (selectedProduct.images?.length || 0) + 1,
+      sourceProvider: res.sourceProvider,
+      sourceImageId: res.sourceImageId,
+      sourceUrl: res.sourceUrl,
+      attribution: res.attribution,
+      importedAt: res.importedAt,
+    });
+    await load();
+  };
+
   return (
     <AdminLayout
       title="Image Management"
-      subtitle="Upload, replace, or remove product photos via gallery or camera"
+      subtitle="Search online, upload from gallery, or capture product photos with camera"
     >
       <div className="space-y-6">
-        <div className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
-          <div className="max-w-md">
-            <label className="block text-sm font-medium mb-1">Select Product</label>
-            <select
-              value={selectedProductId}
-              onChange={(e) => setSelectedProductId(e.target.value)}
-              className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2.5 text-sm"
-            >
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.images?.length || 0} images)
-                </option>
-              ))}
-            </select>
+        <div className="rounded-2xl bg-white p-5 sm:p-6 border border-[#234B36]/10 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="w-full max-w-md">
+              <label className="block text-sm font-medium mb-1">Select Product</label>
+              <select
+                value={selectedProductId}
+                onChange={(e) => setSelectedProductId(e.target.value)}
+                className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2.5 text-sm"
+              >
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.images?.length || 0} images)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedProduct && (
+              <button
+                type="button"
+                onClick={() => setOnlineSearchOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#1a3828] transition"
+              >
+                <Globe className="h-4 w-4 text-[#F1E8D5]" />
+                Search Online
+              </button>
+            )}
           </div>
 
           {selectedProduct ? (
@@ -130,6 +165,16 @@ export const AdminImagesPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {selectedProduct && (
+        <OnlineImageSearchModal
+          open={onlineSearchOpen}
+          onClose={() => setOnlineSearchOpen(false)}
+          initialQuery={selectedProduct.name}
+          categorySlug={selectedProduct.category?.slug || 'general'}
+          onImported={handleOnlineImported}
+        />
+      )}
     </AdminLayout>
   );
 };
