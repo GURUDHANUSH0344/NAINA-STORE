@@ -12,7 +12,6 @@ export const authService = {
     assertSupabaseConfigured();
 
     let sessionTokens: { access_token: string; refresh_token: string } | null = null;
-    let edgeFunctionFailedWithConfig = false;
 
     try {
       const { data, error } = await supabase.functions.invoke('admin-login', {
@@ -22,18 +21,15 @@ export const authService = {
       if (!error && data?.session?.access_token && data?.session?.refresh_token) {
         sessionTokens = data.session;
       } else if (error) {
-        // Check if Edge Function returned 401/403 (explicit invalid password) vs not deployed (404/network)
         const status = (error as { context?: { status?: number } })?.context?.status;
         if (status === 401 || status === 403) {
           throw new Error('Invalid administrator password.');
         }
-        edgeFunctionFailedWithConfig = true;
       }
     } catch (err) {
       if (err instanceof Error && err.message === 'Invalid administrator password.') {
         throw err;
       }
-      edgeFunctionFailedWithConfig = true;
     }
 
     if (sessionTokens) {
@@ -51,7 +47,14 @@ export const authService = {
         .eq('id', sessData.user.id)
         .maybeSingle();
 
-      if (profErr) throw profErr;
+      if (profErr) {
+        if (profErr.code === 'PGRST205') {
+          throw new Error(
+            'Database schema not initialized. Run supabase/migrations/001_initial_schema.sql in Supabase SQL Editor.'
+          );
+        }
+        throw new Error(profErr.message || 'Failed to verify administrator profile.');
+      }
       const typed = profile as Profile | null;
       if (!typed || typed.role !== 'admin' || !typed.is_active) {
         await supabase.auth.signOut();
@@ -62,7 +65,7 @@ export const authService = {
 
     // Internal email fallback via environment configuration (never shown in UI)
     const internalAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim();
-    if (!internalAdminEmail || edgeFunctionFailedWithConfig === false) {
+    if (!internalAdminEmail) {
       throw new Error(
         'Admin authentication is not configured. Deploy the admin-login Edge Function with ADMIN_EMAIL or set VITE_ADMIN_EMAIL in .env.'
       );
@@ -73,6 +76,9 @@ export const authService = {
       password,
     });
     if (error || !data.user) {
+      if (error?.message?.toLowerCase().includes('email not confirmed')) {
+        throw new Error('Admin account email is not confirmed in Supabase Authentication.');
+      }
       throw new Error('Invalid administrator password.');
     }
 
@@ -82,7 +88,14 @@ export const authService = {
       .eq('id', data.user.id)
       .maybeSingle();
 
-    if (profErr) throw profErr;
+    if (profErr) {
+      if (profErr.code === 'PGRST205') {
+        throw new Error(
+          'Database schema not initialized. Run supabase/migrations/001_initial_schema.sql in Supabase SQL Editor.'
+        );
+      }
+      throw new Error(profErr.message || 'Failed to verify administrator profile.');
+    }
     const typed = profile as Profile | null;
     if (!typed || typed.role !== 'admin' || !typed.is_active) {
       await supabase.auth.signOut();

@@ -1,16 +1,37 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { HomePage } from '../pages/customer/HomePage';
-import { CategoriesPage } from '../pages/customer/CategoriesPage';
-import { ProductsPage } from '../pages/customer/ProductsPage';
-import { ProductDetailPage } from '../pages/customer/ProductDetailPage';
-import { CartPage } from '../pages/customer/CartPage';
-import { CheckoutPage } from '../pages/customer/CheckoutPage';
-import { OrderSuccessPage } from '../pages/customer/OrderSuccessPage';
-import { MyOrdersPage } from '../pages/customer/MyOrdersPage';
-import { OrderDetailPage } from '../pages/customer/OrderDetailPage';
-import { ContactPage } from '../pages/customer/ContactPage';
-import { PolicyPage } from '../pages/customer/PolicyPage';
+
+const CategoriesPage = lazy(() =>
+  import('../pages/customer/CategoriesPage').then((m) => ({ default: m.CategoriesPage }))
+);
+const ProductsPage = lazy(() =>
+  import('../pages/customer/ProductsPage').then((m) => ({ default: m.ProductsPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('../pages/customer/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CartPage = lazy(() =>
+  import('../pages/customer/CartPage').then((m) => ({ default: m.CartPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('../pages/customer/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const OrderSuccessPage = lazy(() =>
+  import('../pages/customer/OrderSuccessPage').then((m) => ({ default: m.OrderSuccessPage }))
+);
+const MyOrdersPage = lazy(() =>
+  import('../pages/customer/MyOrdersPage').then((m) => ({ default: m.MyOrdersPage }))
+);
+const OrderDetailPage = lazy(() =>
+  import('../pages/customer/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage }))
+);
+const ContactPage = lazy(() =>
+  import('../pages/customer/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const PolicyPage = lazy(() =>
+  import('../pages/customer/PolicyPage').then((m) => ({ default: m.PolicyPage }))
+);
 
 export const customerRouteElements: React.ReactElement[] = [
   <Route key="home" path="/" element={<HomePage />} />,

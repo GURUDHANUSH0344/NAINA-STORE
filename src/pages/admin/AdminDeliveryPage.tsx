@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, Plus, Save, X } from 'lucide-react';
+import { Loader2, Plus, RotateCcw, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { shopSettingsService } from '../../services/shopSettingsService';
-import { useShopStore } from '../../store/shopStore';
+import { DEFAULT_DELIVERY_SETTINGS, useShopStore } from '../../store/shopStore';
 import type { DeliverySettings } from '../../types';
 
 export const AdminDeliveryPage: React.FC = () => {
   const { deliverySettings, setDeliverySettings } = useShopStore();
+  const [savedSnapshot, setSavedSnapshot] = useState<DeliverySettings>(deliverySettings);
   const [form, setForm] = useState<DeliverySettings>(deliverySettings);
   const [newArea, setNewArea] = useState('');
   const [saving, setSaving] = useState(false);
@@ -17,6 +18,7 @@ export const AdminDeliveryPage: React.FC = () => {
       .getDeliverySettings()
       .then((db) => {
         if (db) {
+          setSavedSnapshot(db);
           setForm(db);
           setDeliverySettings(db);
         }
@@ -33,21 +35,37 @@ export const AdminDeliveryPage: React.FC = () => {
     setNewArea('');
   };
 
+  const handleReset = () => {
+    setForm({
+      ...DEFAULT_DELIVERY_SETTINGS,
+      id: form.id,
+      updated_at: form.updated_at,
+    });
+    toast.info('Fields reset to default values. Click Save Changes to apply.');
+  };
+
+  const handleCancel = () => {
+    setForm(savedSnapshot);
+    setNewArea('');
+    toast.info('Unsaved changes discarded.');
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
       const updated = await shopSettingsService.updateDeliverySettings(form.id, {
-        delivery_charge: Number(form.delivery_charge) || 0,
-        free_delivery_threshold: Number(form.free_delivery_threshold) || 0,
-        min_order_amount: Number(form.min_order_amount) || 0,
+        delivery_charge: Math.max(0, Number(form.delivery_charge) || 0),
+        free_delivery_threshold: Math.max(0, Number(form.free_delivery_threshold) || 0),
+        min_order_amount: Math.max(0, Number(form.min_order_amount) || 0),
         is_delivery_available: form.is_delivery_available,
         delivery_areas: form.delivery_areas,
         estimated_delivery_text: form.estimated_delivery_text.trim(),
       });
+      setSavedSnapshot(updated);
       setForm(updated);
       setDeliverySettings(updated);
-      toast.success('Delivery rules saved and active at checkout!');
+      toast.success('Delivery settings saved and immediately active at checkout!');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save delivery settings');
     } finally {
@@ -58,7 +76,7 @@ export const AdminDeliveryPage: React.FC = () => {
   return (
     <AdminLayout
       title="Delivery Settings"
-      subtitle="Configure delivery fees, free delivery thresholds, minimum order, and service areas"
+      subtitle="Control delivery charge, minimum order amount, free delivery threshold, and availability"
     >
       <form onSubmit={handleSave} className="max-w-3xl space-y-6">
         <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
@@ -77,21 +95,6 @@ export const AdminDeliveryPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">
-                Free Delivery Above (₹) (0 = disabled)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={form.free_delivery_threshold}
-                onChange={(e) =>
-                  setForm({ ...form, free_delivery_threshold: Number(e.target.value) || 0 })
-                }
-                className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
               <label className="block text-xs font-medium mb-1">Minimum Order Amount (₹)</label>
               <input
                 type="number"
@@ -103,6 +106,22 @@ export const AdminDeliveryPage: React.FC = () => {
                 }
                 className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
               />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">
+                Free Delivery Minimum Amount (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.free_delivery_threshold}
+                onChange={(e) =>
+                  setForm({ ...form, free_delivery_threshold: Number(e.target.value) || 0 })
+                }
+                className="w-full rounded-xl border border-[#234B36]/20 px-3 py-2 text-sm"
+              />
+              <p className="text-[11px] text-[#26352B]/60 mt-1">Set 0 to disable free delivery</p>
             </div>
           </div>
 
@@ -116,20 +135,20 @@ export const AdminDeliveryPage: React.FC = () => {
             />
           </div>
 
-          <label className="flex items-center gap-2.5 text-sm font-medium">
+          <label className="flex items-center gap-2.5 text-sm font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={form.is_delivery_available}
               onChange={(e) => setForm({ ...form, is_delivery_available: e.target.checked })}
               className="h-4 w-4 accent-[#234B36]"
             />
-            Delivery Service Currently Available
+            Delivery Availability (Enable / Disable store delivery)
           </label>
         </section>
 
         <section className="rounded-2xl bg-white p-6 border border-[#234B36]/10 shadow-xs space-y-4">
           <h2 className="font-display text-lg font-semibold text-[#234B36]">
-            Supported Delivery Areas
+            Delivery Areas (optional)
           </h2>
           <div className="flex gap-2">
             <input
@@ -171,14 +190,33 @@ export const AdminDeliveryPage: React.FC = () => {
           </div>
         </section>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828]"
-        >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {saving ? 'Saving...' : 'Save Delivery Settings'}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#234B36] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1a3828] disabled:opacity-60"
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#A47752]/40 bg-[#F1E8D5]/60 px-4 py-2.5 text-sm font-medium text-[#26352B] hover:bg-[#F1E8D5]"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Reset
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-[#26352B] hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+        </div>
       </form>
     </AdminLayout>
   );

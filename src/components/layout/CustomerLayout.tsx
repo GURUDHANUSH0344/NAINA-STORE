@@ -22,18 +22,18 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
 
       {/* Mobile Sticky Cart Bar */}
       {items.length > 0 && (
-        <div className="md:hidden sticky bottom-3 z-30 mx-4 mb-2">
+        <div className="md:hidden sticky bottom-0 z-30 px-3 pt-2 pb-safe bg-gradient-to-t from-[#F1E8D5]/95 via-[#F1E8D5]/80 to-transparent">
           <Link
             to="/cart"
-            className="flex items-center justify-between rounded-2xl bg-[var(--color-primary)] px-4 py-3 text-white shadow-lg"
+            className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--color-primary)] px-4 py-3 text-white shadow-lg"
           >
-            <div className="flex items-center gap-2.5">
-              <ShoppingBag className="h-5 w-5 text-[#F1E8D5]" />
-              <span className="text-sm font-medium">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShoppingBag className="h-5 w-5 text-[#F1E8D5] shrink-0" />
+              <span className="text-xs sm:text-sm font-medium truncate">
                 {items.length} {items.length === 1 ? 'item' : 'items'} in cart
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <span className="font-bold text-sm">{formatINR(bill.grandTotal)}</span>
               <span className="rounded-lg bg-[#F1E8D5] px-2.5 py-1 text-xs font-semibold text-[#234B36]">
                 View Cart

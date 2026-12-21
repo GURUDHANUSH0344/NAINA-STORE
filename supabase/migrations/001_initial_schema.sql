@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_number TEXT NOT NULL UNIQUE,
   customer_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
-  access_token TEXT NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  access_token TEXT NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   customer_email TEXT DEFAULT '',
@@ -546,7 +546,7 @@ BEGIN
   -- Generate order number & cryptographic guest access token
   v_seq := nextval('public.order_number_seq');
   v_order_number := 'NS-' || to_char(NOW(), 'YYYYMMDD') || '-' || lpad(v_seq::text, 4, '0');
-  v_access_token := encode(gen_random_bytes(24), 'hex');
+  v_access_token := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
 
   INSERT INTO public.orders (
     order_number, customer_id, access_token, customer_name, customer_phone, customer_email,
@@ -727,7 +727,7 @@ BEGIN
     RAISE EXCEPTION 'Name and message are required';
   END IF;
 
-  v_guest_token := encode(gen_random_bytes(20), 'hex');
+  v_guest_token := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
 
   INSERT INTO public.message_conversations (
     customer_id, guest_token, customer_name, customer_phone, customer_email,
@@ -1079,11 +1079,13 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Public read access for storefront buckets
+DROP POLICY IF EXISTS "Public read store images" ON storage.objects;
 CREATE POLICY "Public read store images"
   ON storage.objects FOR SELECT
   USING (bucket_id IN ('shop-assets', 'product-images', 'category-images', 'promotional-banners'));
 
 -- Admin-only upload/update/delete
+DROP POLICY IF EXISTS "Admin upload store images" ON storage.objects;
 CREATE POLICY "Admin upload store images"
   ON storage.objects FOR INSERT
   WITH CHECK (
@@ -1091,6 +1093,7 @@ CREATE POLICY "Admin upload store images"
     AND bucket_id IN ('shop-assets', 'product-images', 'category-images', 'promotional-banners')
   );
 
+DROP POLICY IF EXISTS "Admin update store images" ON storage.objects;
 CREATE POLICY "Admin update store images"
   ON storage.objects FOR UPDATE
   USING (
@@ -1098,9 +1101,38 @@ CREATE POLICY "Admin update store images"
     AND bucket_id IN ('shop-assets', 'product-images', 'category-images', 'promotional-banners')
   );
 
+DROP POLICY IF EXISTS "Admin delete store images" ON storage.objects;
 CREATE POLICY "Admin delete store images"
   ON storage.objects FOR DELETE
   USING (
     public.is_admin()
     AND bucket_id IN ('shop-assets', 'product-images', 'category-images', 'promotional-banners')
   );
+
+-- ============================================================================
+-- 8. SCHEMA, TABLE, SEQUENCE & RPC GRANTS (RLS STILL ENFORCES ACCESS)
+-- ============================================================================
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON
+  public.shop_settings,
+  public.categories,
+  public.products,
+  public.product_images,
+  public.homepage_sections,
+  public.banners,
+  public.offers,
+  public.delivery_settings
+TO anon, authenticated;
+
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.place_cod_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB, UUID, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_order_by_token(UUID, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_update_order_status(UUID, TEXT, TEXT, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_customer_conversation(TEXT, TEXT, TEXT, TEXT, TEXT, UUID) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_guest_conversation(UUID, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.send_guest_message(UUID, TEXT, TEXT) TO anon, authenticated;

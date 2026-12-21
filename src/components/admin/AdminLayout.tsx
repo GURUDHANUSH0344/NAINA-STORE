@@ -135,21 +135,22 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white border-b border-[#234B36]/10 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-white border-b border-[#234B36]/10 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden rounded-xl p-2 text-[#234B36] hover:bg-[#F1E8D5]"
+              aria-expanded={drawerOpen}
+              className="lg:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#234B36] hover:bg-[#F1E8D5]"
               aria-label="Open admin menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-lg sm:text-xl font-bold text-[#234B36] truncate">
+              <h1 className="font-display text-base sm:text-xl font-bold text-[#234B36] truncate">
                 {title}
               </h1>
-              {subtitle && <p className="text-xs text-[#26352B]/65 truncate">{subtitle}</p>}
+              {subtitle && <p className="hidden sm:block text-xs text-[#26352B]/65 truncate">{subtitle}</p>}
             </div>
           </div>
 
@@ -157,9 +158,10 @@ export const AdminLayout: React.FC<{ title: string; subtitle?: string; children:
             to="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/60 px-3 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B36]/20 bg-[#F1E8D5]/60 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#234B36] hover:bg-[#DCE8D9] transition shrink-0"
           >
-            <span>View Storefront</span>
+            <span className="hidden min-[380px]:inline">View Storefront</span>
+            <span className="min-[380px]:hidden">Store</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </header>

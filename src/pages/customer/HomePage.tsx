@@ -119,7 +119,7 @@ export const HomePage: React.FC = () => {
                   {settings.shop_name} · {settings.tagline}
                 </span>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight text-white">
+                <h1 className="font-display fluid-hero-title font-bold text-white">
                   {heroBanner?.title || sec.title || settings.tagline}
                 </h1>
 
@@ -281,7 +281,7 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {loading
                 ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
                 : list.map((p) => <ProductCard key={p.id} product={p} />)}

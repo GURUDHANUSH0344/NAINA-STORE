@@ -147,7 +147,57 @@ export const AdminOrdersPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="rounded-2xl bg-white p-6 text-center text-sm text-[#26352B]/60">
+              Loading orders...
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-[#26352B]/60">
+              No matching orders found.
+            </div>
+          ) : (
+            orders.map((order) => (
+              <div
+                key={order.id}
+                className="rounded-2xl bg-white border border-[#234B36]/10 p-4 space-y-2.5 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-sm text-[#234B36]">{order.order_number}</p>
+                    <p className="text-xs text-[#26352B]/60">
+                      {formatDateTime(order.created_at)} · {order.order_source.toUpperCase()}
+                    </p>
+                  </div>
+                  <OrderStatusBadge status={order.order_status} />
+                </div>
+                <div className="text-xs text-[#26352B]">
+                  <p className="font-semibold">{order.customer_name}</p>
+                  <p className="text-[#26352B]/70">{order.customer_phone}</p>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-sm text-[#234B36]">
+                      {formatINR(order.grand_total)}
+                    </span>
+                    <PaymentStatusBadge status={order.payment_status} />
+                  </div>
+                  <Link
+                    to={`/admin/orders/${order.id}`}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#234B36]/20 px-3 py-1.5 text-xs font-semibold text-[#234B36] hover:bg-[#F1E8D5]"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Manage
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table */}
+        <div className="hidden md:block rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F1E8D5]/60 text-xs uppercase text-[#26352B]/70">

@@ -111,7 +111,77 @@ export const AdminProductsPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="rounded-2xl bg-white p-6 text-center text-sm text-[#26352B]/60">
+              Loading products...
+            </div>
+          ) : products.length === 0 ? (
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-[#26352B]/60">
+              No products found. Tap "Add Product" to create your first item.
+            </div>
+          ) : (
+            products.map((p) => {
+              const img =
+                p.images?.find((i) => i.is_primary)?.image_url || p.images?.[0]?.image_url;
+              return (
+                <div
+                  key={p.id}
+                  className="rounded-2xl bg-white border border-[#234B36]/10 p-4 space-y-3 shadow-xs"
+                >
+                  <div className="flex items-start gap-3">
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={p.name}
+                        className="h-14 w-14 rounded-xl object-cover bg-[#F1E8D5] shrink-0"
+                      />
+                    ) : (
+                      <div className="h-14 w-14 rounded-xl bg-[#DCE8D9] text-[#234B36] flex items-center justify-center shrink-0">
+                        <ShoppingBasket className="h-6 w-6" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-semibold text-sm text-[#26352B]">{p.name}</p>
+                        <StockStatusBadge
+                          stock={p.stock_quantity}
+                          threshold={p.low_stock_threshold}
+                          isAvailable={p.is_available}
+                        />
+                      </div>
+                      <p className="text-xs text-[#A47752]">{p.category?.name || '—'}</p>
+                      <p className="text-sm font-bold text-[#234B36] mt-1">
+                        {formatINR(p.price)} / {p.unit} · {p.stock_quantity} {p.unit}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                    <Link
+                      to={`/admin/products/edit/${p.id}`}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#234B36]/20 px-3 py-2 text-xs font-medium text-[#234B36] hover:bg-[#F1E8D5]"
+                    >
+                      <Edit2 className="h-3.5 w-3.5" />
+                      Edit
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(p)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table */}
+        <div className="hidden md:block rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F1E8D5]/60 text-xs uppercase text-[#26352B]/70">

@@ -114,14 +114,21 @@ export async function compressImageFile(file: File, maxDimension = 1400, quality
         return;
       }
       ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-      const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+
+      const supportsWebP =
+        file.type !== 'image/png' &&
+        canvas.toDataURL('image/webp').startsWith('data:image/webp');
+      const outputType =
+        file.type === 'image/png' ? 'image/png' : supportsWebP ? 'image/webp' : 'image/jpeg';
+
       canvas.toBlob(
         (blob) => {
           if (!blob) {
             resolve(file);
             return;
           }
-          const ext = outputType === 'image/png' ? 'png' : 'jpg';
+          const ext =
+            outputType === 'image/png' ? 'png' : outputType === 'image/webp' ? 'webp' : 'jpg';
           const baseName = file.name.replace(/\.[^/.]+$/, '');
           resolve(new File([blob], `${baseName}.${ext}`, { type: outputType }));
         },

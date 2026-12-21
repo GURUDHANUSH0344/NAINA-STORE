@@ -61,6 +61,12 @@ describe('billingService', () => {
     expect(bill.grandTotal).toBe(380);
     expect(bill.meetsMinimumOrder).toBe(true);
     expect(bill.amountForFreeDelivery).toBe(150);
+
+    const updatedDelivery: DeliverySettings = { ...delivery, delivery_charge: 40 };
+    const updatedBill = calculateBill(sampleItems, updatedDelivery, null);
+    expect(updatedBill.subtotal).toBe(350);
+    expect(updatedBill.deliveryCharge).toBe(40);
+    expect(updatedBill.grandTotal).toBe(390);
   });
 
   it('waives delivery charge when free delivery threshold is reached', () => {
@@ -109,9 +115,24 @@ describe('billingService', () => {
       shopName: 'NAINA STORE',
       items: sampleItems,
       bill,
+      customer: {
+        fullName: 'Ranjith',
+        phone: '9876543210',
+        address: '12 Market Road',
+        landmark: 'Near Park',
+      },
     });
     expect(msg).toContain('Hello NAINA STORE!');
-    expect(msg).toContain('Ponni Rice – 2 kg – ₹140');
+    expect(msg).toContain('CUSTOMER DETAILS:');
+    expect(msg).toContain('Name: Ranjith');
+    expect(msg).toContain('Phone: 9876543210');
+    expect(msg).toContain('Address: 12 Market Road');
+    expect(msg).toContain('Landmark: Near Park');
+    expect(msg).toContain('ORDER DETAILS:');
+    expect(msg).toContain('1. Ponni Rice');
+    expect(msg).toContain('   Quantity: 2 kg');
+    expect(msg).toContain('   Price: ₹140');
+    expect(msg).toContain('BILL SUMMARY:');
     expect(msg).toContain('Subtotal: ₹350');
     expect(msg).toContain('Delivery Charge: ₹30');
     expect(msg).toContain('Grand Total: ₹380');

@@ -46,7 +46,52 @@ export const AdminCustomersPage: React.FC = () => {
           />
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="rounded-2xl bg-white p-6 text-center text-sm text-[#26352B]/60">
+              Loading customer directory...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-[#26352B]/60">
+              No customers found.
+            </div>
+          ) : (
+            filtered.map((c) => (
+              <div
+                key={c.key}
+                className="rounded-2xl bg-white border border-[#234B36]/10 p-4 space-y-2 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-sm text-[#26352B]">{c.name}</p>
+                    <p className="text-xs text-[#26352B]/70">{c.phone || '—'}</p>
+                  </div>
+                  <span className="font-bold text-sm text-[#234B36]">
+                    {formatINR(c.totalSpent)}
+                  </span>
+                </div>
+                {c.address && (
+                  <p className="text-xs text-[#26352B]/75 break-words">{c.address}</p>
+                )}
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-gray-100">
+                  <span>{c.orderCount} order(s)</span>
+                  {c.recentOrders[0] && (
+                    <Link
+                      to={`/admin/orders/${c.recentOrders[0].id}`}
+                      className="text-[#234B36] font-semibold hover:underline"
+                    >
+                      {c.recentOrders[0].order_number}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table */}
+        <div className="hidden md:block rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F1E8D5]/60 text-xs uppercase text-[#26352B]/70">

@@ -10,10 +10,17 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   html {
     font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     color: var(--color-dark-text);
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   h1,
@@ -22,6 +29,35 @@
   .font-display {
     font-family: "Fraunces", Georgia, serif;
   }
+
+  /* Accessible keyboard focus indicators */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.fluid-hero-title {
+  font-size: clamp(1.75rem, 4vw + 0.5rem, 3.125rem);
+  line-height: 1.15;
+}
+
+.fluid-page-title {
+  font-size: clamp(1.5rem, 2.5vw + 0.5rem, 2.125rem);
+  line-height: 1.2;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.35rem, 2vw + 0.4rem, 1.875rem);
+  line-height: 1.25;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
 .bg-brand-primary {
@@ -54,6 +90,17 @@
 
 .text-brand-dark {
   color: var(--color-dark-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Subtle custom scrollbar */

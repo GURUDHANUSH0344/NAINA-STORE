@@ -1,24 +1,67 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { ProtectedAdminRoute } from './ProtectedAdminRoute';
-import { AdminLoginPage } from '../pages/admin/AdminLoginPage';
-import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
-import { AdminShopSettingsPage } from '../pages/admin/AdminShopSettingsPage';
-import { AdminBrandingPage } from '../pages/admin/AdminBrandingPage';
-import { AdminHomepagePage } from '../pages/admin/AdminHomepagePage';
-import { AdminCategoriesPage } from '../pages/admin/AdminCategoriesPage';
-import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
-import { AdminProductFormPage } from '../pages/admin/AdminProductFormPage';
-import { AdminImagesPage } from '../pages/admin/AdminImagesPage';
-import { AdminInventoryPage } from '../pages/admin/AdminInventoryPage';
-import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
-import { AdminOrderDetailPage } from '../pages/admin/AdminOrderDetailPage';
-import { AdminCustomersPage } from '../pages/admin/AdminCustomersPage';
-import { AdminMessagesPage } from '../pages/admin/AdminMessagesPage';
-import { AdminOffersPage } from '../pages/admin/AdminOffersPage';
-import { AdminDeliveryPage } from '../pages/admin/AdminDeliveryPage';
-import { AdminReportsPage } from '../pages/admin/AdminReportsPage';
-import { AdminSecurityPage } from '../pages/admin/AdminSecurityPage';
+
+const AdminLoginPage = lazy(() =>
+  import('../pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('../pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminShopSettingsPage = lazy(() =>
+  import('../pages/admin/AdminShopSettingsPage').then((m) => ({
+    default: m.AdminShopSettingsPage,
+  }))
+);
+const AdminBrandingPage = lazy(() =>
+  import('../pages/admin/AdminBrandingPage').then((m) => ({ default: m.AdminBrandingPage }))
+);
+const AdminHomepagePage = lazy(() =>
+  import('../pages/admin/AdminHomepagePage').then((m) => ({ default: m.AdminHomepagePage }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import('../pages/admin/AdminCategoriesPage').then((m) => ({ default: m.AdminCategoriesPage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('../pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminProductFormPage = lazy(() =>
+  import('../pages/admin/AdminProductFormPage').then((m) => ({
+    default: m.AdminProductFormPage,
+  }))
+);
+const AdminImagesPage = lazy(() =>
+  import('../pages/admin/AdminImagesPage').then((m) => ({ default: m.AdminImagesPage }))
+);
+const AdminInventoryPage = lazy(() =>
+  import('../pages/admin/AdminInventoryPage').then((m) => ({ default: m.AdminInventoryPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('../pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminOrderDetailPage = lazy(() =>
+  import('../pages/admin/AdminOrderDetailPage').then((m) => ({
+    default: m.AdminOrderDetailPage,
+  }))
+);
+const AdminCustomersPage = lazy(() =>
+  import('../pages/admin/AdminCustomersPage').then((m) => ({ default: m.AdminCustomersPage }))
+);
+const AdminMessagesPage = lazy(() =>
+  import('../pages/admin/AdminMessagesPage').then((m) => ({ default: m.AdminMessagesPage }))
+);
+const AdminOffersPage = lazy(() =>
+  import('../pages/admin/AdminOffersPage').then((m) => ({ default: m.AdminOffersPage }))
+);
+const AdminDeliveryPage = lazy(() =>
+  import('../pages/admin/AdminDeliveryPage').then((m) => ({ default: m.AdminDeliveryPage }))
+);
+const AdminReportsPage = lazy(() =>
+  import('../pages/admin/AdminReportsPage').then((m) => ({ default: m.AdminReportsPage }))
+);
+const AdminSecurityPage = lazy(() =>
+  import('../pages/admin/AdminSecurityPage').then((m) => ({ default: m.AdminSecurityPage }))
+);
 
 export const adminRouteElements: React.ReactElement[] = [
   <Route key="admin-login" path="/admin/login" element={<AdminLoginPage />} />,

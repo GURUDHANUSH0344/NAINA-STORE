@@ -36,7 +36,12 @@ export const AdminLoginPage: React.FC = () => {
       toast.success('Access granted');
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Invalid administrator password.';
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === 'object' && err !== null && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'Invalid administrator password.';
       setErrorMsg(msg);
       toast.error(msg);
     } finally {

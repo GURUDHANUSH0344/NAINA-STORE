@@ -96,43 +96,45 @@ export function generateWhatsAppOrderMessage(params: {
   customer?: WhatsAppCustomerDetails;
 }): string {
   const { shopName, items, bill, customer } = params;
-  const lines: string[] = [
-    `Hello ${shopName}!`,
-    '',
-    'I would like to place an order.',
-    '',
-    'Products:',
-    '',
-  ];
+  const lines: string[] = [`Hello ${shopName}!`, '', 'I would like to place an order.'];
+
+  if (customer && (customer.fullName || customer.phone || customer.address)) {
+    lines.push('');
+    lines.push('CUSTOMER DETAILS:');
+    if (customer.fullName) lines.push(`Name: ${customer.fullName}`);
+    if (customer.phone) lines.push(`Phone: ${customer.phone}`);
+    if (customer.address) {
+      const areaPart = customer.area ? `, ${customer.area}` : '';
+      lines.push(`Address: ${customer.address}${areaPart}`);
+    }
+    if (customer.landmark) lines.push(`Landmark: ${customer.landmark}`);
+    if (customer.instructions) lines.push(`Instructions: ${customer.instructions}`);
+  }
+
+  lines.push('');
+  lines.push('ORDER DETAILS:');
+  lines.push('');
 
   items.forEach((item, idx) => {
     const lineTotal = roundMoney(item.price * item.quantity);
-    lines.push(`${idx + 1}. ${item.name} – ${item.quantity} ${item.unit} – ${formatINR(lineTotal)}`);
+    lines.push(`${idx + 1}. ${item.name}`);
+    lines.push(`   Quantity: ${item.quantity} ${item.unit}`);
+    lines.push(`   Price: ${formatINR(lineTotal)}`);
   });
 
   lines.push('');
+  lines.push('BILL SUMMARY:');
+  lines.push('');
   lines.push(`Subtotal: ${formatINR(bill.subtotal)}`);
-  lines.push(`Delivery Charge: ${bill.deliveryCharge === 0 ? 'FREE' : formatINR(bill.deliveryCharge)}`);
+  lines.push(
+    `Delivery Charge: ${bill.deliveryCharge === 0 ? 'FREE' : formatINR(bill.deliveryCharge)}`
+  );
   if (bill.discountAmount > 0) {
     lines.push(`Discount: -${formatINR(bill.discountAmount)}`);
   }
   lines.push(`Grand Total: ${formatINR(bill.grandTotal)}`);
   lines.push('');
   lines.push('Payment Method: Cash on Delivery.');
-
-  if (customer && (customer.fullName || customer.phone || customer.address)) {
-    lines.push('');
-    lines.push('Customer Details:');
-    if (customer.fullName) lines.push(`Name: ${customer.fullName}`);
-    if (customer.phone) lines.push(`Mobile: ${customer.phone}`);
-    if (customer.address) {
-      const areaPart = customer.area ? `, ${customer.area}` : '';
-      lines.push(`Address: ${customer.address}${areaPart}`);
-    }
-    if (customer.landmark) lines.push(`Landmark: ${customer.landmark}`);
-    if (customer.instructions) lines.push(`Note: ${customer.instructions}`);
-  }
-
   lines.push('');
   lines.push('Please confirm my order.');
   return lines.join('\n');

@@ -123,7 +123,75 @@ export const AdminInventoryPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {loading ? (
+            <div className="rounded-2xl bg-white p-6 text-center text-sm text-[#26352B]/60">
+              Loading inventory...
+            </div>
+          ) : (
+            filtered.map((p) => (
+              <div
+                key={p.id}
+                className="rounded-2xl bg-white border border-[#234B36]/10 p-4 space-y-3 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-[#26352B]">{p.name}</p>
+                    <p className="text-xs text-[#A47752]">{p.category?.name}</p>
+                  </div>
+                  <StockStatusBadge
+                    stock={p.stock_quantity}
+                    threshold={p.low_stock_threshold}
+                    isAvailable={p.is_available}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                  <div className="inline-flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickAdjust(p, -1)}
+                      className="rounded-xl border border-gray-200 p-2 min-h-[38px] min-w-[38px] flex items-center justify-center hover:bg-gray-100"
+                      aria-label="Decrease stock"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="text-sm font-bold text-[#234B36] px-1">
+                      {p.stock_quantity} {p.unit}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickAdjust(p, 1)}
+                      className="rounded-xl border border-gray-200 p-2 min-h-[38px] min-w-[38px] flex items-center justify-center hover:bg-gray-100"
+                      aria-label="Increase stock"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-medium">
+                    <input
+                      type="checkbox"
+                      checked={p.is_available}
+                      onChange={(e) =>
+                        handleDirectUpdate(
+                          p,
+                          p.stock_quantity,
+                          p.low_stock_threshold,
+                          e.target.checked
+                        )
+                      }
+                      className="h-4 w-4 accent-[#234B36]"
+                    />
+                    Available
+                  </label>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tablet & Desktop Table */}
+        <div className="hidden md:block rounded-2xl bg-white border border-[#234B36]/10 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#F1E8D5]/60 text-xs uppercase text-[#26352B]/70">

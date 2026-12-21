@@ -40,16 +40,16 @@ export const CustomerHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-[#234B36]/10 bg-white/95 backdrop-blur-md">
       {/* Top utility strip */}
-      <div className="bg-[var(--color-primary)] text-white text-xs py-1.5 px-4">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
-          <span className="truncate">{settings.tagline}</span>
-          <div className="flex items-center gap-4">
+      <div className="bg-[var(--color-primary)] text-white text-[11px] sm:text-xs py-1.5 px-3 sm:px-4">
+        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="truncate max-w-[200px] sm:max-w-none">{settings.tagline}</span>
+          <div className="flex items-center gap-3 shrink-0">
             <a
               href={`tel:${settings.phone}`}
               className="inline-flex items-center gap-1 hover:underline"
             >
-              <Phone className="h-3 w-3" />
-              {settings.phone}
+              <Phone className="h-3 w-3 shrink-0" />
+              <span>{settings.phone}</span>
             </a>
             <span className="hidden sm:inline opacity-80">
               {settings.opening_time} – {settings.closing_time}
@@ -59,31 +59,34 @@ export const CustomerHeader: React.FC = () => {
       </div>
 
       {/* Main header bar */}
-      <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="mx-auto max-w-7xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden rounded-xl p-2 text-[#26352B] hover:bg-[#F1E8D5]"
+            aria-expanded={mobileMenuOpen}
+            className="lg:hidden rounded-xl p-2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#26352B] hover:bg-[#F1E8D5]"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 min-w-0">
+          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             {settings.logo_url ? (
               <img
                 src={settings.logo_url}
                 alt={settings.shop_name}
-                className="h-10 w-10 rounded-xl object-contain bg-[#F1E8D5]/50 p-1 shrink-0"
+                width={40}
+                height={40}
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-contain bg-[#F1E8D5]/50 p-1 shrink-0"
               />
             ) : (
-              <div className="h-10 w-10 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0 shadow-xs">
-                <ShoppingBasket className="h-5 w-5" />
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
             )}
             <div className="min-w-0">
-              <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--color-primary)] block truncate">
+              <span className="font-display text-base sm:text-xl font-bold tracking-tight text-[var(--color-primary)] block truncate">
                 {settings.shop_name}
               </span>
               <span className="hidden sm:block text-[11px] text-[#A47752] font-medium truncate">

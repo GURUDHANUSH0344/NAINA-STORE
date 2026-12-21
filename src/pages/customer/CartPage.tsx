@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -13,12 +12,8 @@ import { toast } from 'sonner';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { useCartStore } from '../../store/cartStore';
 import { useShopStore } from '../../store/shopStore';
-import {
-  calculateBill,
-  generateWhatsAppOrderMessage,
-  roundMoney,
-} from '../../services/billingService';
-import { buildWhatsAppUrl, formatINR } from '../../utils/format';
+import { calculateBill, roundMoney } from '../../services/billingService';
+import { formatINR } from '../../utils/format';
 
 export const CartPage: React.FC = () => {
   const {
@@ -29,7 +24,11 @@ export const CartPage: React.FC = () => {
     clearCart,
     setSelectedOfferId,
   } = useCartStore();
-  const { settings, deliverySettings, activeOffers } = useShopStore();
+  const { deliverySettings, activeOffers, fetchStoreConfig } = useShopStore();
+
+  useEffect(() => {
+    fetchStoreConfig();
+  }, [fetchStoreConfig]);
 
   const selectedOffer = activeOffers.find((o) => o.id === selectedOfferId) || null;
   const bill = calculateBill(items, deliverySettings, selectedOffer);
@@ -37,17 +36,6 @@ export const CartPage: React.FC = () => {
   const handleQty = (productId: string, qty: number) => {
     const res = updateQuantity(productId, qty);
     if (!res.ok && res.message) toast.error(res.message);
-  };
-
-  const handleWhatsAppOrder = () => {
-    const msg = generateWhatsAppOrderMessage({
-      shopName: settings.shop_name,
-      items,
-      bill,
-    });
-    const url = buildWhatsAppUrl(settings.whatsapp_number, msg);
-    window.open(url, '_blank', 'noopener,noreferrer');
-    toast.info('Opening WhatsApp! Please press Send in WhatsApp to send your enquiry.');
   };
 
   return (
@@ -198,9 +186,16 @@ export const CartPage: React.FC = () => {
                   </div>
                 )}
 
+                {!deliverySettings.is_delivery_available && (
+                  <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700">
+                    Delivery is currently paused by the store. You can still send an enquiry on
+                    WhatsApp.
+                  </div>
+                )}
+
                 {bill.amountForFreeDelivery > 0 && (
                   <div className="rounded-xl bg-[#DCE8D9]/70 px-3.5 py-2.5 text-xs text-[#234B36]">
-                    Add <strong>{formatINR(bill.amountForFreeDelivery)}</strong> more for FREE
+                    Add <strong>{formatINR(bill.amountForFreeDelivery)}</strong> more to get FREE
                     delivery!
                   </div>
                 )}
@@ -241,27 +236,14 @@ export const CartPage: React.FC = () => {
                   <Link
                     to="/checkout"
                     className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white transition ${
-                      bill.meetsMinimumOrder
+                      bill.meetsMinimumOrder && deliverySettings.is_delivery_available
                         ? 'bg-[var(--color-primary)] hover:opacity-95'
                         : 'bg-gray-300 pointer-events-none'
                     }`}
                   >
-                    Proceed to COD Checkout
+                    Proceed to Checkout
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppOrder}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#234B36] bg-[#F1E8D5]/60 py-2.5 text-sm font-bold text-[#234B36] hover:bg-[#DCE8D9] transition"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Order via WhatsApp
-                  </button>
-                  <p className="text-[11px] text-center text-[#26352B]/60">
-                    WhatsApp orders open in your WhatsApp app as an enquiry until you press Send and
-                    our store confirms.
-                  </p>
                 </div>
               </div>
             </div>

@@ -79,7 +79,7 @@ export const ProductsPage: React.FC = () => {
     <CustomerLayout>
       <div className="mx-auto max-w-7xl px-4 py-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="font-display text-3xl font-bold text-[#234B36]">
+          <h1 className="font-display fluid-page-title font-bold text-[#234B36]">
             {activeCategory ? activeCategory.name : search ? `Search: "${search}"` : 'All Groceries'}
           </h1>
           <p className="text-sm text-[#26352B]/70">
@@ -155,7 +155,7 @@ export const ProductsPage: React.FC = () => {
 
         {/* Product Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {Array.from({ length: 8 }).map((_, idx) => (
               <ProductCardSkeleton key={idx} />
             ))}
@@ -173,7 +173,7 @@ export const ProductsPage: React.FC = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
