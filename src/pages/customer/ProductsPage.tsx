@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Search, ShoppingBasket } from 'lucide-react';
+import { AlertCircle, RefreshCw, Search, ShoppingBasket } from 'lucide-react';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
 import { ProductCard } from '../../components/products/ProductCard';
 import { ProductCardSkeleton } from '../../components/common/Skeletons';
@@ -21,6 +21,7 @@ export const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [selectedCatId, setSelectedCatId] = useState('');
@@ -47,15 +48,20 @@ export const ProductsPage: React.FC = () => {
           setSelectedCatId('');
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        setLoadError(
+          err instanceof Error ? err.message : 'Unable to load categories from Supabase.'
+        );
+      });
   }, [slug]);
 
-  useEffect(() => {
+  const fetchProducts = useCallback(() => {
     if (!isSupabaseConfigured) {
       setLoading(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
     productService
       .getProducts({
         categoryId: selectedCatId || undefined,
@@ -69,9 +75,17 @@ export const ProductsPage: React.FC = () => {
         setProducts(res.products);
         setTotal(res.total);
       })
-      .catch(() => {})
+      .catch((err) => {
+        setLoadError(
+          err instanceof Error ? err.message : 'Failed to connect to Supabase product catalog.'
+        );
+      })
       .finally(() => setLoading(false));
   }, [selectedCatId, search, inStockOnly, sortBy, page]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -89,6 +103,23 @@ export const ProductsPage: React.FC = () => {
         </div>
 
         <SupabaseNotice />
+
+        {loadError && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="h-5 w-5 shrink-0 text-red-600" />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={fetchProducts}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-800"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Filters & Sorting */}
         <div className="rounded-2xl bg-white p-4 border border-[#234B36]/10 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">

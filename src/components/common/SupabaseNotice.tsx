@@ -38,10 +38,10 @@ export const SupabaseNotice: React.FC<{ compact?: boolean }> = ({ compact = fals
           </p>
           <ol className="list-decimal pl-5 space-y-1 text-[#26352B]/90">
             <li>
-              Create a Supabase project and copy <code className="font-mono">.env.example</code> to{' '}
-              <code className="font-mono">.env</code> with{' '}
-              <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
-              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>.
+              Add <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> to <code className="font-mono">.env</code>{' '}
+              (locally) or in <strong>Vercel → Project Settings → Environment Variables</strong> and
+              redeploy.
             </li>
             <li>
               Run <code className="font-mono">supabase/migrations/001_initial_schema.sql</code> and{' '}
